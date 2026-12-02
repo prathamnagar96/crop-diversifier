@@ -1,65 +1,89 @@
-# KrishiKavach — crop advice for El Niño-prone Vidarbha
+# KrishiKavach — Vidarbha crop advisory
 
-A simple, farmer-friendly app (Marathi / Hindi / English) that recommends
-low-risk crops for a likely low-rain El Niño year, explains how to grow them,
-collects post-harvest feedback, and has a chat assistant ("Krishi Mitra").
+KrishiKavach is a farmer-facing Marathi, Hindi, and English app backed by the
+Vidarbha crop-diversification models. It includes the crop-planning screens,
+crop guides, harvest feedback, Krishi Mitra chat, and post-sowing dry-spell and
+soil-water monitoring.
 
-## Run it
+## Project layout
 
-```bash
-python server.py
+```text
+Krishi-Kavach/                                      Web app and HTTP API
+  server.py                                          The single production server
+  static/                                            Frontend (HTML, CSS, JavaScript)
+  data/                                              Local feedback storage
+AI-Powered-Crop-Diversification-Recommender-.../    Research and ML runtime
+  integration/                                       Crop-plan decision layer
+  inference/                                         Model inference and data access
+  models/                                            Trained model artifacts
+  data/processed/                                    Runtime climate and crop tables
+  preprocessing/                                     Data-source refresh and builders
 ```
 
-Then open http://127.0.0.1:8000 — no installs needed (Python 3.9+ standard library only).
+The production server serves both the frontend and `/api/*` from one origin.
+The separate Streamlit app in the ML project remains available for research;
+it is not a second production backend.
 
-## Present it from another device (GitHub Codespaces)
+## Run locally
 
-1. Open this repository on GitHub (any laptop/tablet browser, logged in to the repo owner's account).
-2. Click **Code → Codespaces → Create codespace on main**.
-3. Wait ~1 minute — the app starts automatically and opens in a new tab
-   (or open the **Ports** tab and click the globe icon next to port 8000).
-4. To show it on a projector or another phone, in **Ports** right-click 8000 → **Port visibility → Public** and share that link.
+From this directory:
 
-Optional permanent public link: deploy the repo on [Render](https://render.com) (free) — `render.yaml` is included.
-
-## What's inside
-
-| File | What it does |
-|---|---|
-| `server.py` | Local web server + JSON API (`/api/meta`, `/api/recommend`, `/api/chat`, `/api/feedback`) |
-| `recommender.py` | Explainable crop scoring: soil fit × water balance under the El Niño rain outlook × drought tolerance |
-| `chatbot.py` | Krishi Mitra chat — offline answers from the crop knowledge base; optional Claude AI mode |
-| `static/` | The app (HTML/CSS/JS, no build step): home, 4-question farm wizard, results, crop guide, harvest feedback, chat |
-| `data/feedback.json` | Saved harvest reports (the "what happened after planting" loop) |
-
-## Features
-
-- 4 tap-only questions (district, soil, water source, season) with photo tiles
-- Top-3 crops with photo, reasons, water drops, safety dot, earning range; warns if the usual crop (cotton/wheat) is risky
-- Crop guide: sowing/harvest calendar, 3 tips, one-tap Kisan helpline (1800-180-1551)
-- Read-aloud 🔊 on every screen and voice input in chat (browser speech features)
-- Harvest feedback → stored and shown back as "N farmers shared" (the feedback loop for the supervisors' question)
-
-## Turn on AI chat (optional)
-
-By default the chatbot works offline. To use Claude for free-form answers:
-
-```bash
-pip install anthropic
+```powershell
+python -m pip install -r requirements-web.txt
+python Krishi-Kavach/server.py
 ```
 
-then set an `ANTHROPIC_API_KEY` environment variable and restart the server. The chat header will
-show **AI** instead of **Offline**. It uses `claude-opus-5-5` (change with `KRISHI_MODEL`), low effort,
-and server-side refusal fallback; any error falls back to the offline answer.
+Open <http://127.0.0.1:8000>. The API health check is `/api/health`.
 
-## Photos
+To run the ML tests:
 
-Stock photos are freely licensed (Wikimedia Commons / Flickr via Openverse) and loaded online — see
-"Photo credits" in the app. To make them work offline, save each as `static/img/<key>.jpg`
-(keys are in `static/images.js`); local files are used automatically.
+```powershell
+python -m pytest AI-Powered-Crop-Diversification-Recommender-for-El-Ni-o-Prone-Vidarbha/tests -q
+```
 
-## Important
+## Deploy on Render
 
-All crop numbers, prices and rainfall values are **approximate demo values**. Before real use, replace
-them with sourced data (ICRISAT district database, DES, IMD, Agmarknet/MSP) and validate the model with
-the El Niño-year backtest described in `presentation-and-defense.md`.
+Connect the repository to Render and create a Blueprint from the root
+`render.yaml`. It creates one Python web service; the build installs only the
+runtime dependencies, and the same service serves the frontend and API. Do not
+set a separate Vercel project or a frontend API URL.
+
+The service needs the model artifacts and processed tables in the ML project.
+The Render health check returns unavailable if required model/data files are
+missing.
+
+### Weather freshness
+
+Render enables `WEATHER_AUTO_REFRESH`. The service incrementally fetches
+recent NASA POWER daily data and atomically updates the operational weather
+table at startup and once per day. The full NASA point-CSV archive and the
+Model 3 raw research snapshot remain local and are excluded by `.gitignore`;
+the deployed service needs only the processed runtime tables, model artifacts,
+and the small `points.json` coordinate list. Refresh happens in the background
+and does not rebuild or upload the historical archive. `/api/health` reports
+the latest refresh attempt, success, and any error.
+Failed or missing NASA values are not treated as valid rainfall.
+
+NASA POWER is a delayed reanalysis product, not a live weather station or
+official forecast. The advisory screens show the data cut-off date, and results
+must not be described as real-time observations. During a Render free-service
+spin-down, refresh runs again when the service wakes.
+
+The ML crop plan is for the Vidarbha Kharif planning window (June–July) only.
+In-season monitoring is paused when the newest valid weather data is more than
+14 days old; the API reports the cutoff date and requires a successful refresh
+before resuming current advisories.
+
+### Feedback persistence
+
+Render's free web service has an ephemeral filesystem, so feedback stored in
+`Krishi-Kavach/data/feedback.json` is lost when the service restarts or
+redeploys. For durable feedback, use a paid Render service with a persistent
+disk and set `KRISHI_DATA_DIR` to that disk's mount path.
+
+## Advisory limitations
+
+The ML system is a research prototype based on district-level historical
+statistics. Model estimates, MSP baselines, and weather inputs are uncertain;
+recommendations are not guarantees. Farmers should confirm decisions with
+their local Krishi Vigyan Kendra or agriculture extension officer.

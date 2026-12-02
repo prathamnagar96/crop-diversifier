@@ -1,0 +1,264 @@
+{
+  "input": {
+    "district": "Akola",
+    "land_area": 5.0,
+    "area_unit": "acre",
+    "soil_type": "deep_black",
+    "irrigation": "none",
+    "previous_crop": "soybean",
+    "sowing_period": "normal",
+    "ph": 7.8,
+    "n_kg_ha": 210,
+    "p_kg_ha": 32,
+    "k_kg_ha": 410,
+    "p_unit": "P2O5",
+    "k_unit": "K2O",
+    "risk_preference": "balanced",
+    "season_year": 2026,
+    "issue_date": null
+  },
+  "issue_date": "2026-07-01",
+  "soil_class_used": "deep_black",
+  "max_crops": 3,
+  "climate_risk": {
+    "class": "High",
+    "p_deficient_monsoon": 0.42076160643799915,
+    "p_deficient_climatology": 0.2,
+    "predicted_jjas_departure_pct": -15.839291625056186,
+    "predictive_sd_pct": 20.809213432138318,
+    "nino34_latest": 0.9,
+    "tierA_predicted_oni_jas": 1.2336138599011548,
+    "dmi_latest": 0.146,
+    "model": "Model 2 (jul1)",
+    "skill_note": "Model 2 did not beat climatology in 1981-2025 rolling-origin tests; treat as a small shift."
+  },
+  "dry_spell_risk": {
+    "class": "Moderate",
+    "p_ge7_consecutive_dry_days_next14": 0.24971623718738556,
+    "p_ge10_consecutive_dry_days_next14": 0.06234414130449295,
+    "climatology_p_ge7": 0.28181818181818186,
+    "window": "2026-07-01 to 2026-07-14",
+    "rain_input_source": "power_qm"
+  },
+  "soil_water": {
+    "class": "Good",
+    "relative_available_water_now": 0.9853774568543129,
+    "relative_available_water_in_14d": 0.9527268891112833,
+    "crop": "minor_pulses",
+    "model": "lightgbm"
+  },
+  "overall_climate_stress": {
+    "class": "Moderate",
+    "probability": 0.3237627818534144,
+    "definition": "weighted probability that the plan's season water stress exceeds the upper quartile of all historical analog seasons (0.25 = climatology)"
+  },
+  "recommended_plan": {
+    "allocation": [
+      {
+        "crop": "minor_pulses",
+        "label": "Green gram / black gram",
+        "share": 0.5,
+        "area": 2.5
+      },
+      {
+        "crop": "soybean",
+        "label": "Soybean",
+        "share": 0.4,
+        "area": 2.0
+      },
+      {
+        "crop": "cotton",
+        "label": "Cotton",
+        "share": 0.1,
+        "area": 0.5
+      }
+    ],
+    "expected_net_return_k_rs_ha": 19.632171483485145,
+    "worst20pct_net_return_k_rs_ha": -5.192420069730662,
+    "objective": 9.668992748781339
+  },
+  "alternative_plan": {
+    "allocation": [
+      {
+        "crop": "minor_pulses",
+        "label": "Green gram / black gram",
+        "share": 0.45,
+        "area": 2.25
+      },
+      {
+        "crop": "soybean",
+        "label": "Soybean",
+        "share": 0.4,
+        "area": 2.0
+      },
+      {
+        "crop": "kharif_sorghum",
+        "label": "Kharif sorghum (jowar)",
+        "share": 0.15000000000000002,
+        "area": 0.7500000000000001
+      }
+    ],
+    "expected_net_return_k_rs_ha": 18.532498144602716,
+    "worst20pct_net_return_k_rs_ha": -3.6738846172077797,
+    "objective": 9.624354601502967
+  },
+  "best_single_crop": {
+    "allocation": [
+      {
+        "crop": "soybean",
+        "label": "Soybean",
+        "share": 1.0,
+        "area": 5.0
+      }
+    ],
+    "expected_net_return_k_rs_ha": 23.747082173824445,
+    "worst20pct_net_return_k_rs_ha": -12.011843984404877,
+    "objective": 9.400917574407558
+  },
+  "diversification_benefit_k_rs_ha": 6.819423914674214,
+  "crop_suitability": {
+    "soybean": {
+      "median_relative_yield": 0.965669633292231,
+      "expected_relative_yield": 1.1542395980142985,
+      "climate_only_relative_yield": 1.000338353828878,
+      "relative_yield_p10": 0.45152392419888565,
+      "expected_yield_kg_ha": 984.7605903066273,
+      "trend_yield_kg_ha": 853.1682607326632,
+      "expected_net_return_k_rs_ha": 23.747082173824445,
+      "worst20pct_net_return_k_rs_ha": -12.011843984404877,
+      "mean_season_water_stress": 0.07166421766848907,
+      "local_share_of_kharif_area": 0.4091551597422527,
+      "yield_unit_note": "grain",
+      "feasible": true,
+      "reason": null
+    },
+    "cotton": {
+      "median_relative_yield": 0.775501224734634,
+      "expected_relative_yield": 0.9032498903970568,
+      "climate_only_relative_yield": 0.8716075290701728,
+      "relative_yield_p10": 0.4588469232781615,
+      "expected_yield_kg_ha": 374.0849308049154,
+      "trend_yield_kg_ha": 414.1544159396163,
+      "expected_net_return_k_rs_ha": 23.828092256500295,
+      "worst20pct_net_return_k_rs_ha": -26.38064817469494,
+      "mean_season_water_stress": 0.39513705487696343,
+      "local_share_of_kharif_area": 0.34841138905425856,
+      "yield_unit_note": "lint",
+      "feasible": true,
+      "reason": null
+    },
+    "pigeonpea": {
+      "median_relative_yield": 0.7137239748157989,
+      "expected_relative_yield": 0.7880944915025184,
+      "climate_only_relative_yield": 0.6856300966859605,
+      "relative_yield_p10": 0.358821711473721,
+      "expected_yield_kg_ha": 1002.8502404369543,
+      "trend_yield_kg_ha": 1272.4999999999998,
+      "expected_net_return_k_rs_ha": 14.804245316922653,
+      "worst20pct_net_return_k_rs_ha": -33.79625133615277,
+      "mean_season_water_stress": 0.39786425498445743,
+      "local_share_of_kharif_area": 0.12822901128931985,
+      "yield_unit_note": "grain",
+      "feasible": true,
+      "reason": null
+    },
+    "rice": {
+      "feasible": false,
+      "reason": "not grown at scale in this district in ICRISAT DLD (fewer than 5 valid years)"
+    },
+    "kharif_sorghum": {
+      "median_relative_yield": 0.9861963106308194,
+      "expected_relative_yield": 1.0222657425157233,
+      "climate_only_relative_yield": 1.0719495375836978,
+      "relative_yield_p10": 0.4724345729680035,
+      "expected_yield_kg_ha": 966.9154967485559,
+      "trend_yield_kg_ha": 945.8553256113674,
+      "expected_net_return_k_rs_ha": 13.531170601297521,
+      "worst20pct_net_return_k_rs_ha": -7.489238918419445,
+      "mean_season_water_stress": 0.10028278683901005,
+      "local_share_of_kharif_area": 0.05170372290530284,
+      "yield_unit_note": "grain",
+      "feasible": true,
+      "reason": null
+    },
+    "minor_pulses": {
+      "median_relative_yield": 1.0676821278896467,
+      "expected_relative_yield": 1.2625653734411613,
+      "climate_only_relative_yield": 1.2207743104312299,
+      "relative_yield_p10": 0.5434186368922136,
+      "expected_yield_kg_ha": 369.8815762673342,
+      "trend_yield_kg_ha": 292.96033619170987,
+      "expected_net_return_k_rs_ha": 15.501058776610671,
+      "worst20pct_net_return_k_rs_ha": -4.178928155515536,
+      "mean_season_water_stress": 0.11473629240821556,
+      "local_share_of_kharif_area": 0.1075964862049935,
+      "yield_unit_note": "grain",
+      "feasible": true,
+      "reason": null
+    },
+    "maize": {
+      "feasible": false,
+      "reason": "not grown at scale in this district in ICRISAT DLD (fewer than 5 valid years)"
+    },
+    "groundnut": {
+      "feasible": false,
+      "reason": "minor locally (0.6% of the district's Kharif area in DLD) (DLD groundnut yields also include irrigated summer groundnut)"
+    }
+  },
+  "scenarios": {
+    "n_analog_years": 44,
+    "residual_replicates_per_year": 10,
+    "n_scenarios": 440,
+    "effective_sample_size": 33.473626627354996,
+    "sowing_date": "2026-07-08",
+    "observed_days_used": 30,
+    "observed_rain_sources": {
+      "power_qm": 30
+    },
+    "top_weighted_analogs": [
+      2020,
+      1995,
+      2003,
+      1989,
+      2023
+    ]
+  },
+  "confidence": {
+    "model1_residual_sd_log_yield": {
+      "cotton": 0.4202496481135137,
+      "groundnut": 0.33921569670063273,
+      "kharif_sorghum": 0.41914936859050156,
+      "maize": 0.3721778690146898,
+      "minor_pulses": 0.4747445623020655,
+      "pigeonpea": 0.5219393164034014,
+      "rice": 0.3810837999363137,
+      "soybean": 0.5583767309697083
+    },
+    "level": "moderate",
+    "statement": "District-scale model; yield predictions explain ~13% of yield-anomaly variance out of sample (Model 1 R2), and the seasonal outlook has no demonstrated skill over climatology."
+  },
+  "soil_fertility_notes": [
+    "Available N 210 kg/ha: low",
+    "Available P 14.0 kg/ha (as P): medium",
+    "Available K 340 kg/ha (as K): high",
+    "pH 7.8: within the range where the modelled Kharif crops are commonly grown"
+  ],
+  "defaults_used": [],
+  "notes": [
+    "Planned sowing is after the issue date: Model 4 soil-water forecast assumes sowing on the issue date."
+  ],
+  "explanation": [
+    "Green gram / black gram (50%): typical-season yield 107% of the recent district trend (1 season in 10 below 54%); expected net return Rs 15.5k/ha, about Rs -4.2k/ha in the worst 20% of seasons like this one.",
+    "Soybean (40%): typical-season yield 97% of the recent district trend (1 season in 10 below 45%); expected net return Rs 23.7k/ha, about Rs -12.0k/ha in the worst 20% of seasons like this one.",
+    "Cotton (10%): typical-season yield 78% of the recent district trend (1 season in 10 below 46%); expected net return Rs 23.8k/ha, about Rs -26.4k/ha in the worst 20% of seasons like this one.",
+    "Compared with growing only Soybean (the best single crop), this mix changes the bad-season (worst 20%) return by Rs +6.8k/ha and the expected return by Rs -4.1k/ha.",
+    "Not considered: Paddy (rice) (not grown at scale in this district in ICRISAT DLD (fewer than 5 valid years)); Maize (not grown at scale in this district in ICRISAT DLD (fewer than 5 valid years)); Groundnut (minor locally (0.6% of the district's Kharif area in DLD) (DLD groundnut yields also include irrigated summer groundnut)).",
+    "Monsoon outlook: 42% chance of a deficient (>=20% below normal) monsoon vs 20% normally; latest Nino-3.4 anomaly +0.90 C.",
+    "Next 14 days: 25% chance of a dry spell of 7+ days (usual 28%)."
+  ],
+  "warnings": [
+    "This is a research prototype built on district-level statistics; it is not a guaranteed or validated agronomic recommendation. Consult the local KVK / agriculture department before acting.",
+    "Prices are 2026-27 MSPs and projected costs (PIB); market prices, pests and diseases are not modelled.",
+    "IMD gridded rainfall is not yet available for this season; recent rainfall is NASA POWER reanalysis mapped to IMD statistics, which under-counts dry days."
+  ]
+}

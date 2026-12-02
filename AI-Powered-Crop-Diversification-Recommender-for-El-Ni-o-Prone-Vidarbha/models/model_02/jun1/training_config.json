@@ -1,0 +1,129 @@
+{
+  "issue": "jun1",
+  "features": [
+    "nino34_latest",
+    "nino34_tend3",
+    "oni_fma",
+    "dmi_latest",
+    "tierA_oni_jas",
+    "rain_mam_dep",
+    "prev_jjas_dep",
+    "lat",
+    "lon",
+    "normal"
+  ],
+  "seed": 42,
+  "tune_years": [
+    "1971",
+    "1980"
+  ],
+  "test_years": [
+    "1981",
+    "2025"
+  ],
+  "grids": {
+    "rf": {
+      "n_estimators": [
+        500
+      ],
+      "min_samples_leaf": [
+        10,
+        30
+      ],
+      "max_features": [
+        0.5,
+        1.0
+      ]
+    },
+    "xgboost": {
+      "n_estimators": [
+        200,
+        400
+      ],
+      "learning_rate": [
+        0.03
+      ],
+      "max_depth": [
+        2,
+        3
+      ],
+      "subsample": [
+        0.8
+      ],
+      "min_child_weight": [
+        10
+      ]
+    },
+    "lightgbm": {
+      "n_estimators": [
+        200,
+        400
+      ],
+      "learning_rate": [
+        0.03
+      ],
+      "num_leaves": [
+        4,
+        8
+      ],
+      "min_child_samples": [
+        30
+      ],
+      "subsample": [
+        0.8
+      ],
+      "subsample_freq": [
+        1
+      ]
+    },
+    "catboost": {
+      "iterations": [
+        300,
+        600
+      ],
+      "learning_rate": [
+        0.03
+      ],
+      "depth": [
+        2,
+        4
+      ]
+    }
+  },
+  "best_params": {
+    "rf": {
+      "n_estimators": 500,
+      "min_samples_leaf": 30,
+      "max_features": 1.0
+    },
+    "xgboost": {
+      "n_estimators": 200,
+      "learning_rate": 0.03,
+      "max_depth": 2,
+      "subsample": 0.8,
+      "min_child_weight": 10
+    },
+    "lightgbm": {
+      "n_estimators": 200,
+      "learning_rate": 0.03,
+      "num_leaves": 4,
+      "min_child_samples": 30,
+      "subsample": 0.8,
+      "subsample_freq": 1
+    },
+    "catboost": {
+      "iterations": 300,
+      "learning_rate": 0.03,
+      "depth": 4
+    }
+  },
+  "selected": "rf",
+  "selection_metric": "lowest RMSE of JJAS % departure over rolling-origin test years",
+  "tierA": {
+    "tierA_rmse_oni": 0.5658066040360848,
+    "tierA_corr": 0.639469018420407,
+    "n_years": 45
+  },
+  "deficient_threshold_pct": -20.0,
+  "availability_rules": "see preprocessing/build_indices.py"
+}

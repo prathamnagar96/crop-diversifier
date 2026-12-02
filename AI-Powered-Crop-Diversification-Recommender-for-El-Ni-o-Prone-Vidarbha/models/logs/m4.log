@@ -1,0 +1,46 @@
+dataset 613,800 rows (simulated targets), years 1981-2025 (39s)
+persistence val RMSE=0.2254 R2=0.597 | test RMSE=0.2025 R2=0.617 MAE=0.1344 (0s)
+fao56_clim val RMSE=0.2027 R2=0.674 | test RMSE=0.1716 R2=0.725 MAE=0.1005 (2s)
+   tune rf {'n_estimators': 200, 'min_samples_leaf': 10, 'max_features': 0.5} val_rmse=0.1716
+   tune rf {'n_estimators': 200, 'min_samples_leaf': 40, 'max_features': 0.5} val_rmse=0.1709
+rf         val RMSE=0.1707 R2=0.769 | test RMSE=0.1561 R2=0.773 MAE=0.1092 (47s)
+   tune xgboost {'n_estimators': 400, 'learning_rate': 0.05, 'max_depth': 6, 'subsample': 0.8, 'colsample_bytree': 0.8} val_rmse=0.1700
+   tune xgboost {'n_estimators': 400, 'learning_rate': 0.05, 'max_depth': 8, 'subsample': 0.8, 'colsample_bytree': 0.8} val_rmse=0.1720
+   tune xgboost {'n_estimators': 800, 'learning_rate': 0.05, 'max_depth': 6, 'subsample': 0.8, 'colsample_bytree': 0.8} val_rmse=0.1726
+   tune xgboost {'n_estimators': 800, 'learning_rate': 0.05, 'max_depth': 8, 'subsample': 0.8, 'colsample_bytree': 0.8} val_rmse=0.1732
+xgboost    val RMSE=0.1699 R2=0.771 | test RMSE=0.1578 R2=0.768 MAE=0.1103 (28s)
+   tune lightgbm {'n_estimators': 400, 'learning_rate': 0.05, 'num_leaves': 31, 'subsample': 0.8, 'subsample_freq': 1, 'colsample_bytree': 0.8} val_rmse=0.1692
+   tune lightgbm {'n_estimators': 400, 'learning_rate': 0.05, 'num_leaves': 63, 'subsample': 0.8, 'subsample_freq': 1, 'colsample_bytree': 0.8} val_rmse=0.1699
+   tune lightgbm {'n_estimators': 800, 'learning_rate': 0.05, 'num_leaves': 31, 'subsample': 0.8, 'subsample_freq': 1, 'colsample_bytree': 0.8} val_rmse=0.1712
+   tune lightgbm {'n_estimators': 800, 'learning_rate': 0.05, 'num_leaves': 63, 'subsample': 0.8, 'subsample_freq': 1, 'colsample_bytree': 0.8} val_rmse=0.1712
+lightgbm   val RMSE=0.1689 R2=0.773 | test RMSE=0.1547 R2=0.777 MAE=0.1080 (15s)
+   tune mlp {'hidden_layer_sizes': (64, 64), 'alpha': 0.0001, 'learning_rate_init': 0.001} val_rmse=0.2313
+   tune mlp {'hidden_layer_sizes': (64, 64), 'alpha': 0.001, 'learning_rate_init': 0.001} val_rmse=0.2302
+   tune mlp {'hidden_layer_sizes': (128, 64, 32), 'alpha': 0.0001, 'learning_rate_init': 0.001} val_rmse=0.2285
+   tune mlp {'hidden_layer_sizes': (128, 64, 32), 'alpha': 0.001, 'learning_rate_init': 0.001} val_rmse=0.2254
+C:\Users\maitr\AppData\Local\Programs\Python\Python314\Lib\site-packages\sklearn\neural_network\_multilayer_perceptron.py:785: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (200) reached and the optimization hasn't converged yet.
+  warnings.warn(
+   tune mlp {'hidden_layer_sizes': (64, 64), 'alpha': 0.001, 'learning_rate_init': 0.0003} val_rmse=0.2132
+C:\Users\maitr\AppData\Local\Programs\Python\Python314\Lib\site-packages\sklearn\neural_network\_multilayer_perceptron.py:785: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (200) reached and the optimization hasn't converged yet.
+  warnings.warn(
+   tune mlp {'hidden_layer_sizes': (64, 64), 'alpha': 0.01, 'learning_rate_init': 0.0003} val_rmse=0.2086
+C:\Users\maitr\AppData\Local\Programs\Python\Python314\Lib\site-packages\sklearn\neural_network\_multilayer_perceptron.py:785: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (200) reached and the optimization hasn't converged yet.
+  warnings.warn(
+   tune mlp {'hidden_layer_sizes': (128, 64), 'alpha': 0.001, 'learning_rate_init': 0.0003} val_rmse=0.2282
+C:\Users\maitr\AppData\Local\Programs\Python\Python314\Lib\site-packages\sklearn\neural_network\_multilayer_perceptron.py:785: ConvergenceWarning: Stochastic Optimizer: Maximum iterations (200) reached and the optimization hasn't converged yet.
+  warnings.warn(
+   tune mlp {'hidden_layer_sizes': (128, 64), 'alpha': 0.01, 'learning_rate_init': 0.0003} val_rmse=0.2188
+mlp        val RMSE=0.2037 R2=0.671 | test RMSE=0.1857 R2=0.678 MAE=0.1255 (1906s)
+selected: lightgbm
+      district  corr_raw  corr_anomaly
+0       Nagpur     0.731         0.536
+1       Wardha     0.679         0.579
+2     Bhandara     0.802         0.568
+3       Gondia     0.797         0.525
+4   Chandrapur     0.740         0.540
+5   Gadchiroli     0.758         0.435
+6     Amravati     0.719         0.628
+7        Akola     0.687         0.669
+8       Washim     0.633         0.629
+9     Buldhana     0.680         0.686
+10    Yavatmal     0.662         0.597

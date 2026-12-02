@@ -1,6 +1,12 @@
 __pycache__/
-*.pyc
-.claude/
-data/feedback.json
-data/*.tmp
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
 .env
+.env.*
+!.env.example
+
+# Local research snapshots; production uses processed tables and model artifacts.
+AI-Powered-Crop-Diversification-Recommender-for-El-Ni-o-Prone-Vidarbha/Dataset/Model3/
+AI-Powered-Crop-Diversification-Recommender-for-El-Ni-o-Prone-Vidarbha/data/external/nasa_power/*.csv

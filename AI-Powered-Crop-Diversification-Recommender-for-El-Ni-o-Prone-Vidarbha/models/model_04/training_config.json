@@ -1,0 +1,79 @@
+{
+  "target": "raw_frac(t+14) = 1 - Dr/TAW from FAO-56 simulation on observed weather (SIMULATED)",
+  "features": [
+    "raw_frac_t",
+    "dr_t",
+    "taw",
+    "theta_fc",
+    "theta_wp",
+    "zr_cap",
+    "cn",
+    "das",
+    "stage",
+    "kc_t",
+    "kc_t14",
+    "rain_sum_3",
+    "rain_sum_7",
+    "rain_sum_14",
+    "rain_sum_30",
+    "et0_mean_7",
+    "clim_rain_next14",
+    "clim_et0_next14",
+    "irrig",
+    "doy_sin",
+    "doy_cos",
+    "crop one-hot",
+    "district one-hot"
+  ],
+  "seed": 42,
+  "train": [
+    1981,
+    2008
+  ],
+  "validate": [
+    2009,
+    2016
+  ],
+  "test": [
+    2017,
+    2025
+  ],
+  "issue_step_days": 7,
+  "max_train_rows": 250000,
+  "grids": {
+    "rf": "{'n_estimators': [200], 'min_samples_leaf': [10, 40], 'max_features': [0.5]}",
+    "xgboost": "{'n_estimators': [400, 800], 'learning_rate': [0.05], 'max_depth': [6, 8], 'subsample': [0.8], 'colsample_bytree': [0.8]}",
+    "lightgbm": "{'n_estimators': [400, 800], 'learning_rate': [0.05], 'num_leaves': [31, 63], 'subsample': [0.8], 'subsample_freq': [1], 'colsample_bytree': [0.8]}",
+    "mlp": "[{'hidden_layer_sizes': [(64, 64), (128, 64, 32)], 'alpha': [0.0001, 0.001], 'learning_rate_init': [0.001]}, {'hidden_layer_sizes': [(64, 64), (128, 64)], 'alpha': [0.001, 0.01], 'learning_rate_init': [0.0003]}]"
+  },
+  "best_params": {
+    "rf": {
+      "n_estimators": "200",
+      "min_samples_leaf": "40",
+      "max_features": "0.5"
+    },
+    "xgboost": {
+      "n_estimators": "400",
+      "learning_rate": "0.05",
+      "max_depth": "6",
+      "subsample": "0.8",
+      "colsample_bytree": "0.8"
+    },
+    "lightgbm": {
+      "n_estimators": "400",
+      "learning_rate": "0.05",
+      "num_leaves": "31",
+      "subsample": "0.8",
+      "subsample_freq": "1",
+      "colsample_bytree": "0.8"
+    },
+    "mlp": {
+      "hidden_layer_sizes": "(64, 64)",
+      "alpha": "0.01",
+      "learning_rate_init": "0.0003"
+    }
+  },
+  "selected": "lightgbm",
+  "selection_metric": "lowest validation RMSE",
+  "simulator_vs_merra2_mean_anomaly_corr": 0.5809744947565565
+}

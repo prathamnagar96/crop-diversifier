@@ -1,0 +1,11 @@
+case,plan,expected_net_k_rs_ha,worst20_net_k_rs_ha,best_single_crop,diversification_gain_worst20,monsoon_risk,p_deficient,dry_spell_risk,p7,soil_water,overall_stress
+"Akola baseline (rainfed, balanced)","minor_pulses 50%, soybean 40%, cotton 10%",19.6,-5.2,soybean,6.8,High,0.42,Moderate,0.25,Good,Moderate
+risk: cautious,"minor_pulses 55%, kharif_sorghum 25%, soybean 20%",16.5,-2.0,minor_pulses,2.2,High,0.42,Moderate,0.25,Good,Moderate
+risk: return-seeking,"cotton 60%, soybean 40%",23.8,-15.4,soybean,-3.4,High,0.42,Moderate,0.25,Good,Moderate
+irrigation: protective,"cotton 60%, soybean 40%",29.9,-12.9,cotton,9.0,High,0.42,Moderate,0.25,Good,Moderate
+soil: shallow,"minor_pulses 60%, soybean 40%",18.5,-4.9,soybean,7.3,High,0.42,Moderate,0.25,Good,Moderate
+sowing: late,"soybean 40%, minor_pulses 35%, kharif_sorghum 25%",12.5,-4.7,soybean,8.9,High,0.42,Moderate,0.25,Good,Moderate
+previous crop: cotton,"soybean 60%, minor_pulses 25%, cotton 15%",21.5,-7.6,soybean,4.4,High,0.42,Moderate,0.25,Good,Moderate
+Gondia (eastern paddy belt),"minor_pulses 35%, rice 35%, pigeonpea 30%",14.0,-8.7,minor_pulses,-0.3,High,0.59,Low,0.14,Good,Moderate
+"Yavatmal, 1 acre, medium black","groundnut 60%, pigeonpea 40%",25.1,-5.7,groundnut,5.9,High,0.51,Low,0.14,Good,Moderate
+"Nagpur, red soil","soybean 45%, pigeonpea 35%, rice 20%",23.8,-7.8,soybean,7.8,High,0.51,Low,0.14,Good,Moderate

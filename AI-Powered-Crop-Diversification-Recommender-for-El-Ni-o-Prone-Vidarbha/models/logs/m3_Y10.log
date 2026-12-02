@@ -1,0 +1,9 @@
+[Y10] rows 46,970; train 29,524 val 8,052 test 9,394 (test years 2019-2025); base rates train 0.116 val 0.131 test 0.071
+climatology  val PR-AUC=0.390 AUC=0.796 BSS=+0.157 | test PR-AUC=0.267 AUC=0.780 BSS=+0.038 recall=0.481 F1=0.276
+markov       val PR-AUC=0.257 AUC=0.681 BSS=+0.012 | test PR-AUC=0.153 AUC=0.726 BSS=+0.043 recall=0.303 F1=0.220
+logistic     val PR-AUC=0.542 AUC=0.846 BSS=+0.250 | test PR-AUC=0.235 AUC=0.820 BSS=+0.007 recall=0.489 F1=0.311
+rf           val PR-AUC=0.446 AUC=0.819 BSS=+0.222 | test PR-AUC=0.183 AUC=0.778 BSS=-0.001 recall=0.171 F1=0.192
+xgboost      val PR-AUC=0.448 AUC=0.828 BSS=+0.216 | test PR-AUC=0.175 AUC=0.759 BSS=-0.010 recall=0.232 F1=0.214
+lightgbm     val PR-AUC=0.424 AUC=0.828 BSS=+0.216 | test PR-AUC=0.168 AUC=0.753 BSS=-0.027 recall=0.568 F1=0.282
+catboost     val PR-AUC=0.426 AUC=0.827 BSS=+0.212 | test PR-AUC=0.193 AUC=0.787 BSS=-0.042 recall=0.438 F1=0.297
+selected: xgboost

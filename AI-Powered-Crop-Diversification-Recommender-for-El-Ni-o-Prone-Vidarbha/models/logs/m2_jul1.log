@@ -1,0 +1,10 @@
+[jul1] 825 district-years, 75 seasons 1951-2025; tune 1971-1980, test 1981-2025
+climatology              RMSE=21.94 skill=+0.000 BSS=+0.000 AUC=0.440 (2s)
+enso_rule                RMSE=22.38 skill=-0.020 BSS=-0.846 AUC=0.640 (2s)
+ridge                    RMSE=20.20 skill=+0.079 BSS=+0.053 AUC=0.720 (3s)
+perfect_enso_diagnostic  RMSE=20.65 skill=+0.059 BSS=+0.073 AUC=0.684 (3s)
+rf                       RMSE=21.92 skill=+0.001 BSS=-0.049 AUC=0.606 (196s)
+xgboost                  RMSE=20.95 skill=+0.045 BSS=-0.047 AUC=0.605 (43s)
+lightgbm                 RMSE=21.17 skill=+0.035 BSS=-0.014 AUC=0.637 (92s)
+catboost                 RMSE=20.81 skill=+0.052 BSS=-0.051 AUC=0.596 (26s)
+selected: catboost | Tier A: {'tierA_rmse_oni': 0.49223026897179517, 'tierA_corr': 0.7303016395887948, 'n_years': 45}

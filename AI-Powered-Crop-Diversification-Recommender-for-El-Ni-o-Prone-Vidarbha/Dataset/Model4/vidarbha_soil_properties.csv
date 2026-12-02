@@ -1,0 +1,4 @@
+District,clay_pct,sand_pct,bulk_density,theta_fc,theta_pwp,max_root_depth_mm,AWC_volumetric
+AKOLA,54.0,16.0,1.32,0.385,0.215,1100,0.17
+AMRAVATI,51.5,18.5,1.34,0.37,0.205,1050,0.165
+NAGPUR,48.0,22.0,1.36,0.355,0.19,1000,0.16499999999999998

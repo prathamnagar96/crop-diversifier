@@ -1,0 +1,25 @@
+{
+  "selected": "xgboost",
+  "without_enso": {
+    "anom_rmse": 0.4597462955065175,
+    "anom_mae": 0.36100202604255965,
+    "anom_r2": 0.12572001146062184,
+    "yield_mae_kg_ha": 286.4601572261852,
+    "yield_rmse_kg_ha": 395.0480884880478,
+    "yield_r2": 0.5399730708855086,
+    "yield_mape_pct": 39.845322259028485,
+    "crop_rank_spearman_mean": 0.1636028054632706,
+    "n_test": 720
+  },
+  "with_enso_indices": {
+    "anom_rmse": 0.486599021653288,
+    "anom_mae": 0.38129300578616665,
+    "anom_r2": 0.020608064352355515,
+    "yield_mae_kg_ha": 299.71378564475657,
+    "yield_rmse_kg_ha": 410.3494337617759,
+    "yield_r2": 0.5036465981754854,
+    "yield_mape_pct": 41.13637007624426,
+    "crop_rank_spearman_mean": 0.11736803248431157,
+    "n_test": 720
+  }
+}

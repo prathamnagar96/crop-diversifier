@@ -1,11 +1,17 @@
-# Optional: one-click public hosting on Render.com (free plan). Not needed for Codespaces.
 services:
   - type: web
     name: krishikavach
     runtime: python
     plan: free
-    buildCommand: "echo no build needed"
-    startCommand: "python server.py"
+    buildCommand: python -m pip install -r requirements-web.txt
+    startCommand: python -u Krishi-Kavach/server.py
+    healthCheckPath: /api/health
     envVars:
       - key: HOST
         value: 0.0.0.0
+      - key: WEATHER_AUTO_REFRESH
+        value: "true"
+      - key: WEATHER_REFRESH_INTERVAL_SECONDS
+        value: "86400"
+      - key: PYTHONUNBUFFERED
+        value: "1"

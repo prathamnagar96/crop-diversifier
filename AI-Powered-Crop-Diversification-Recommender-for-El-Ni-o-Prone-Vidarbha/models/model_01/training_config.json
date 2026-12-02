@@ -1,0 +1,176 @@
+{
+  "target": "y_anom = log(yield) - causal prior-10-year linear trend",
+  "features": [
+    "sow_doy",
+    "stress_veg",
+    "stress_mid",
+    "stress_late",
+    "eta_etc",
+    "days_ks_lt05",
+    "runoff_season",
+    "deep_perc_season",
+    "rain_veg",
+    "rain_mid",
+    "rain_late",
+    "maxdry_veg",
+    "maxdry_mid",
+    "maxdry_late",
+    "rain_season",
+    "rainy_days_season",
+    "heavy_days_season",
+    "tmax_mid",
+    "hot_days_mid",
+    "vpd_mid",
+    "rs_mid",
+    "rain_jjas",
+    "rain_jjas_dep",
+    "rain_normal_jjas",
+    "soil_clay",
+    "soil_awc",
+    "trend_prior",
+    "y_anom_lag1"
+  ],
+  "categorical": "crop (one-hot; native categorical for CatBoost)",
+  "seed": 42,
+  "tuning_split": {
+    "train": [
+      1995,
+      2003
+    ],
+    "validate": [
+      2004,
+      2007
+    ]
+  },
+  "test_years": [
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019
+  ],
+  "grids": {
+    "rf": {
+      "n_estimators": [
+        500
+      ],
+      "max_depth": [
+        null,
+        8
+      ],
+      "min_samples_leaf": [
+        5,
+        20
+      ],
+      "max_features": [
+        0.33,
+        0.6
+      ]
+    },
+    "xgboost": {
+      "n_estimators": [
+        300,
+        600
+      ],
+      "learning_rate": [
+        0.03
+      ],
+      "max_depth": [
+        3,
+        5
+      ],
+      "subsample": [
+        0.8
+      ],
+      "colsample_bytree": [
+        0.8
+      ],
+      "min_child_weight": [
+        5
+      ]
+    },
+    "lightgbm": {
+      "n_estimators": [
+        300,
+        600
+      ],
+      "learning_rate": [
+        0.03
+      ],
+      "num_leaves": [
+        7,
+        15
+      ],
+      "min_child_samples": [
+        20
+      ],
+      "subsample": [
+        0.8
+      ],
+      "subsample_freq": [
+        1
+      ],
+      "colsample_bytree": [
+        0.8
+      ]
+    },
+    "catboost": {
+      "iterations": [
+        500,
+        1000
+      ],
+      "learning_rate": [
+        0.03
+      ],
+      "depth": [
+        4,
+        6
+      ]
+    }
+  },
+  "best_params": {
+    "rf": {
+      "n_estimators": 500,
+      "max_depth": null,
+      "min_samples_leaf": 5,
+      "max_features": 0.6
+    },
+    "xgboost": {
+      "n_estimators": 600,
+      "learning_rate": 0.03,
+      "max_depth": 5,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "min_child_weight": 5
+    },
+    "lightgbm": {
+      "n_estimators": 600,
+      "learning_rate": 0.03,
+      "num_leaves": 15,
+      "min_child_samples": 20,
+      "subsample": 0.8,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8
+    },
+    "catboost": {
+      "iterations": 1000,
+      "learning_rate": 0.03,
+      "depth": 6
+    }
+  },
+  "selected": "xgboost",
+  "selection_metric": "lowest pooled RMSE of y_anom on expanding-window test predictions",
+  "data": [
+    "crop_panel.parquet",
+    "season_features.parquet",
+    "rain_daily.parquet",
+    "soil_district.parquet"
+  ]
+}

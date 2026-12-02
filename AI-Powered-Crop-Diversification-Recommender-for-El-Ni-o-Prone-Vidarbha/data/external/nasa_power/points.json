@@ -1,0 +1,132 @@
+[
+ {
+  "district": "Nagpur",
+  "lat": 21.0,
+  "lon": 78.75
+ },
+ {
+  "district": "Nagpur",
+  "lat": 21.0,
+  "lon": 79.375
+ },
+ {
+  "district": "Nagpur",
+  "lat": 21.5,
+  "lon": 79.375
+ },
+ {
+  "district": "Wardha",
+  "lat": 20.5,
+  "lon": 78.75
+ },
+ {
+  "district": "Bhandara",
+  "lat": 21.0,
+  "lon": 80.0
+ },
+ {
+  "district": "Gondia",
+  "lat": 21.5,
+  "lon": 80.0
+ },
+ {
+  "district": "Chandrapur",
+  "lat": 20.0,
+  "lon": 79.375
+ },
+ {
+  "district": "Chandrapur",
+  "lat": 20.5,
+  "lon": 79.375
+ },
+ {
+  "district": "Gadchiroli",
+  "lat": 19.0,
+  "lon": 80.0
+ },
+ {
+  "district": "Gadchiroli",
+  "lat": 19.5,
+  "lon": 80.0
+ },
+ {
+  "district": "Gadchiroli",
+  "lat": 19.5,
+  "lon": 80.625
+ },
+ {
+  "district": "Gadchiroli",
+  "lat": 20.0,
+  "lon": 80.0
+ },
+ {
+  "district": "Gadchiroli",
+  "lat": 20.5,
+  "lon": 80.0
+ },
+ {
+  "district": "Amravati",
+  "lat": 21.0,
+  "lon": 77.5
+ },
+ {
+  "district": "Amravati",
+  "lat": 21.0,
+  "lon": 78.125
+ },
+ {
+  "district": "Amravati",
+  "lat": 21.5,
+  "lon": 76.875
+ },
+ {
+  "district": "Akola",
+  "lat": 20.5,
+  "lon": 76.875
+ },
+ {
+  "district": "Akola",
+  "lat": 21.0,
+  "lon": 76.875
+ },
+ {
+  "district": "Washim",
+  "lat": 20.0,
+  "lon": 76.875
+ },
+ {
+  "district": "Washim",
+  "lat": 20.5,
+  "lon": 77.5
+ },
+ {
+  "district": "Buldhana",
+  "lat": 20.0,
+  "lon": 76.25
+ },
+ {
+  "district": "Buldhana",
+  "lat": 20.5,
+  "lon": 76.25
+ },
+ {
+  "district": "Yavatmal",
+  "lat": 20.0,
+  "lon": 77.5
+ },
+ {
+  "district": "Yavatmal",
+  "lat": 20.0,
+  "lon": 78.125
+ },
+ {
+  "district": "Yavatmal",
+  "lat": 20.0,
+  "lon": 78.75
+ },
+ {
+  "district": "Yavatmal",
+  "lat": 20.5,
+  "lon": 78.125
+ }
+]

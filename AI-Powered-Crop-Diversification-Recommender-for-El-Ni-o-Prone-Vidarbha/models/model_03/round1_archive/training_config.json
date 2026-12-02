@@ -1,0 +1,175 @@
+{
+  "target": "Y7",
+  "definition": "longest run of days with rain < 2.5 mm within t+1..t+14 >= 7",
+  "features": [
+    "rain_t",
+    "rain_sum_3",
+    "rain_sum_7",
+    "rain_sum_14",
+    "rain_sum_30",
+    "rain_sum_60",
+    "rainy_days_7",
+    "rainy_days_14",
+    "rainy_days_30",
+    "cur_dry_run",
+    "days_since_20mm",
+    "season_cum",
+    "season_cum_anom",
+    "rain_7_anom",
+    "region_rain_7",
+    "tmax_l2",
+    "tmin_l2",
+    "rh_l2",
+    "u2_l2",
+    "rs_l2",
+    "vpd_kpa_l2",
+    "et0_mm_l2",
+    "tmax_7d",
+    "tmin_7d",
+    "rh_7d",
+    "u2_7d",
+    "rs_7d",
+    "vpd_kpa_7d",
+    "et0_mm_7d",
+    "rh_change3",
+    "omi_pc1",
+    "omi_pc2",
+    "omi_amp",
+    "omi_omi_sin",
+    "omi_omi_cos",
+    "nino34_anom",
+    "day_of_season",
+    "doy_sin",
+    "doy_cos",
+    "clim_prob"
+  ],
+  "seed": 42,
+  "train": [
+    1991,
+    2012
+  ],
+  "validate": [
+    2013,
+    2018
+  ],
+  "test": [
+    2019,
+    2025
+  ],
+  "grids": {
+    "rf": {
+      "n_estimators": [
+        300
+      ],
+      "min_samples_leaf": [
+        20,
+        80
+      ],
+      "max_features": [
+        "sqrt",
+        0.4
+      ]
+    },
+    "xgboost": {
+      "n_estimators": [
+        300,
+        600
+      ],
+      "learning_rate": [
+        0.05
+      ],
+      "max_depth": [
+        4,
+        6
+      ],
+      "subsample": [
+        0.8
+      ],
+      "colsample_bytree": [
+        0.8
+      ],
+      "min_child_weight": [
+        10
+      ]
+    },
+    "lightgbm": {
+      "n_estimators": [
+        300,
+        600
+      ],
+      "learning_rate": [
+        0.05
+      ],
+      "num_leaves": [
+        15,
+        31
+      ],
+      "min_child_samples": [
+        50
+      ],
+      "subsample": [
+        0.8
+      ],
+      "subsample_freq": [
+        1
+      ],
+      "colsample_bytree": [
+        0.8
+      ]
+    },
+    "catboost": {
+      "iterations": [
+        500,
+        1000
+      ],
+      "learning_rate": [
+        0.05
+      ],
+      "depth": [
+        4,
+        6
+      ]
+    }
+  },
+  "best_params": {
+    "rf": {
+      "n_estimators": 300,
+      "min_samples_leaf": 80,
+      "max_features": "sqrt"
+    },
+    "xgboost": {
+      "n_estimators": 300,
+      "learning_rate": 0.05,
+      "max_depth": 4,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "min_child_weight": 10
+    },
+    "lightgbm": {
+      "n_estimators": 300,
+      "learning_rate": 0.05,
+      "num_leaves": 15,
+      "min_child_samples": 50,
+      "subsample": 0.8,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8
+    },
+    "catboost": {
+      "iterations": 500,
+      "learning_rate": 0.05,
+      "depth": 4
+    }
+  },
+  "selected": "rf",
+  "selection_metric": "highest validation PR-AUC (after isotonic calibration on validation)",
+  "decision_threshold": 0.26,
+  "threshold_rule": "maximise F1 on validation years",
+  "leakage_controls": [
+    "rain features <= t",
+    "POWER lag 2 days",
+    "OMI available_from <= t",
+    "Nino-3.4 by publication date",
+    "climatologies from training years only",
+    "target window t+1..t+14"
+  ]
+}

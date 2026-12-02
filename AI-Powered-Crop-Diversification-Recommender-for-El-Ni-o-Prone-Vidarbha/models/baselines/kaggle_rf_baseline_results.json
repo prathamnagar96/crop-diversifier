@@ -1,0 +1,19 @@
+{
+  "holdout_accuracy": 0.9931818181818182,
+  "holdout_macro_f1": 0.9931775541531639,
+  "holdout_macro_precision": 0.9935064935064936,
+  "holdout_macro_recall": 0.993181818181818,
+  "cv5_accuracy": 0.995,
+  "n_rows": 2200,
+  "n_classes": 22,
+  "vidarbha_kharif_crops_in_label_set": [
+    "blackgram",
+    "cotton",
+    "maize",
+    "mungbean",
+    "pigeonpeas",
+    "rice"
+  ],
+  "soybean_in_label_set": false,
+  "caveat": "random split on a dataset without time/space keys; not comparable to Model 1 metrics"
+}

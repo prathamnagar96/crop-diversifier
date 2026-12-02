@@ -1,0 +1,581 @@
+{
+  "manifest": {
+    "files": 59,
+    "grd_files": 46,
+    "grd_sizes": {
+      "25425900": 35,
+      "25495560": 11
+    }
+  },
+  "baseline_crop_features": {
+    "rows": 2200,
+    "cols": 8,
+    "missing_by_col": {},
+    "sentinel_-999_by_col": {},
+    "duplicate_rows": 0,
+    "n_classes": 22,
+    "per_class_counts": [
+      100
+    ],
+    "labels": [
+      "apple",
+      "banana",
+      "blackgram",
+      "chickpea",
+      "coconut",
+      "coffee",
+      "cotton",
+      "grapes",
+      "jute",
+      "kidneybeans",
+      "lentil",
+      "maize",
+      "mango",
+      "mothbeans",
+      "mungbean",
+      "muskmelon",
+      "orange",
+      "papaya",
+      "pigeonpeas",
+      "pomegranate",
+      "rice",
+      "watermelon"
+    ],
+    "non_vidarbha_labels": [
+      "kidneybeans",
+      "mothbeans",
+      "lentil",
+      "pomegranate",
+      "banana",
+      "mango",
+      "grapes",
+      "watermelon",
+      "muskmelon",
+      "apple",
+      "orange",
+      "papaya",
+      "coconut",
+      "jute",
+      "coffee"
+    ],
+    "has_district_or_year": false
+  },
+  "master_crop_climate_vidarbha": {
+    "rows": 129,
+    "cols": 11,
+    "missing_by_col": {},
+    "sentinel_-999_by_col": {
+      "allsky_sfc_sw_dwn": 9
+    },
+    "duplicate_rows": 0,
+    "districts": [
+      "AKOLA",
+      "AMRAVATI",
+      "NAGPUR"
+    ],
+    "years": [
+      1981,
+      2023
+    ],
+    "crop_columns_present": [],
+    "date_column_is_mean_of_yyyymmdd": true,
+    "lowest_monsoon_values": [
+      {
+        "Year": 2009,
+        "District": "AMRAVATI",
+        "monsoon_rainfall": 116.2
+      },
+      {
+        "Year": 1991,
+        "District": "AKOLA",
+        "monsoon_rainfall": 421.2
+      },
+      {
+        "Year": 2004,
+        "District": "AKOLA",
+        "monsoon_rainfall": 442.6
+      }
+    ],
+    "district_corr_monsoon": {
+      "AKOLA": {
+        "AKOLA": 1.0,
+        "AMRAVATI": 0.66,
+        "NAGPUR": 0.49
+      },
+      "AMRAVATI": {
+        "AKOLA": 0.66,
+        "AMRAVATI": 1.0,
+        "NAGPUR": 0.55
+      },
+      "NAGPUR": {
+        "AKOLA": 0.49,
+        "AMRAVATI": 0.55,
+        "NAGPUR": 1.0
+      }
+    }
+  },
+  "noaa_oni_1978_2023": {
+    "rows": 552,
+    "cols": 5,
+    "missing_by_col": {},
+    "sentinel_-999_by_col": {},
+    "duplicate_rows": 0,
+    "years": [
+      1978,
+      2023
+    ],
+    "phase_is_single_season_threshold": true,
+    "vs_current_CPC_ONI": {
+      "n": 552,
+      "n_abs_diff_gt_0.01": 514,
+      "max_abs_diff": 0.29
+    },
+    "CPC_latest": [
+      {
+        "SEAS": "AMJ",
+        "YEAR": 2026,
+        "TOTAL": 28.74,
+        "ANOM": 0.95
+      },
+      {
+        "SEAS": "MJJ",
+        "YEAR": 2026,
+        "TOTAL": 29.02,
+        "ANOM": 1.39
+      },
+      {
+        "SEAS": "JJA",
+        "YEAR": 2026,
+        "TOTAL": 29.09,
+        "ANOM": 1.8
+      }
+    ]
+  },
+  "iod_dmi_monthly": {
+    "rows": 1877,
+    "cols": 3,
+    "missing_by_col": {},
+    "sentinel_-999_by_col": {},
+    "duplicate_rows": 0,
+    "range": [
+      "1870-01",
+      "2026-05"
+    ],
+    "matches_NOAA_PSL_HadISST_DMI_exactly": true,
+    "mean_by_period": {
+      "1870-1900": -0.377,
+      "1951-1980": -0.225,
+      "1981-2010": -0.098,
+      "1991-2020": 0.0
+    }
+  },
+  "macro_climate_train": {
+    "rows": 46,
+    "cols": 8,
+    "missing_by_col": {},
+    "sentinel_-999_by_col": {},
+    "duplicate_rows": 0,
+    "n_seasons": 46,
+    "drought_label_rate": 0.304,
+    "dry_spell_target_values": [
+      0.25,
+      0.82
+    ],
+    "dry_spell_target_is_function_of_drought_label": true,
+    "label_vs_3district_deficit": {
+      "labelled_1_but_dep_gt_0": [
+        2012,
+        2015,
+        2018
+      ],
+      "labelled_0_but_dep_lt_-20": [
+        1989,
+        1996
+      ]
+    }
+  },
+  "nasa_power_weather": {
+    "rows": 47115,
+    "cols": 6,
+    "missing_by_col": {},
+    "sentinel_-999_by_col": {
+      "ALLSKY_SFC_SW_DWN": 3285
+    },
+    "duplicate_rows": 0,
+    "districts": [
+      "Akola",
+      "Amravati",
+      "Nagpur"
+    ],
+    "range": [
+      "1981-01-01",
+      "2023-12-31"
+    ],
+    "radiation_first_valid": "1984-01-01",
+    "variables": [
+      "T2M_MAX",
+      "T2M_MIN",
+      "RH2M",
+      "ALLSKY_SFC_SW_DWN"
+    ],
+    "missing_for_penman_monteith": [
+      "WS2M (wind speed)",
+      "precipitation (IMD used instead)"
+    ],
+    "date_gaps": 0
+  },
+  "subseasonal_downscaler_train": {
+    "rows": 23607,
+    "cols": 16,
+    "missing_by_col": {},
+    "sentinel_-999_by_col": {},
+    "duplicate_rows": 0,
+    "months": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "target_rate_overall": 0.57,
+    "target_rate_by_month": {
+      "6": 0.38,
+      "7": 0.22,
+      "8": 0.36,
+      "9": 0.57,
+      "10": 0.94,
+      "11": 0.95
+    },
+    "target_definition": "dry_days_next_14d >= 10 (count, not consecutive)",
+    "forward_window_match_fraction": {
+      "t..t+13": 1.0,
+      "t+1..t+14": 0.356,
+      "dry(<2.5mm) t..t+13": 1.0
+    },
+    "LEAK_day_t_in_both_features_and_target": true,
+    "rolling_features_cross_season_gap_example": {
+      "date": 19820601,
+      "dry_days_past_7d": 6.0,
+      "rain_today": 2.55,
+      "note": "on 1 June the 7-day window already contains 6 dry days -> taken from late November"
+    },
+    "radiation_pre1984_unique_values": 12,
+    "corr_with_nearest_IMD_cell_AKOLA": [
+      1.0,
+      1.0
+    ]
+  },
+  "synthetic_soil_water_balance": {
+    "rows": 23604,
+    "cols": 12,
+    "missing_by_col": {},
+    "sentinel_-999_by_col": {},
+    "duplicate_rows": 0,
+    "ET0_mm_day": {
+      "mean": 13.93,
+      "max": 29.58,
+      "by_month": {
+        "6": 18.06,
+        "7": 12.26,
+        "8": 11.56,
+        "9": 13.49,
+        "10": 14.77,
+        "11": 13.56
+      }
+    },
+    "frac_theta_below_PWP": 0.786,
+    "theta_floor": 0.133,
+    "state_carried_across_season_gap": true,
+    "Kc_rootdepth_not_reset_each_season": {
+      "Kc_on_1_Jun_1982": 0.45,
+      "root_depth_on_1_Jun_1982": 348.0
+    }
+  },
+  "vidarbha_soil_properties": {
+    "rows": 3,
+    "cols": 8,
+    "missing_by_col": {},
+    "sentinel_-999_by_col": {},
+    "duplicate_rows": 0,
+    "districts": [
+      "AKOLA",
+      "AMRAVATI",
+      "NAGPUR"
+    ],
+    "note": "3 hand-rounded rows; SoilGrids/NBSS&LUP query not reproducible"
+  },
+  "imd_grid": {
+    "years": [
+      1978,
+      2023
+    ],
+    "n_years": 46,
+    "vidarbha_box_cells": 280,
+    "vidarbha_box_JJAS_mean_mm": 955.0,
+    "JJAS_CV_pct": 18.0,
+    "years_with_gt3_cells_below_40pct_of_cell_climatology": {
+      "1998": 6,
+      "1999": 4,
+      "2007": 4,
+      "2009": 12,
+      "2011": 7
+    }
+  },
+  "enso_signal": {
+    "corr_with_vidarbha_JJAS_departure": {
+      "ONI_DJF": {
+        "r": 0.23,
+        "p": 0.131,
+        "n": 46
+      },
+      "ONI_MAM": {
+        "r": -0.01,
+        "p": 0.947,
+        "n": 46
+      },
+      "Nino34_May": {
+        "r": -0.11,
+        "p": 0.469,
+        "n": 46
+      },
+      "ONI_JJA_concurrent": {
+        "r": -0.45,
+        "p": 0.002,
+        "n": 46
+      },
+      "ONI_JAS_concurrent": {
+        "r": -0.46,
+        "p": 0.001,
+        "n": 46
+      },
+      "DMI_May": {
+        "r": -0.21,
+        "p": 0.156,
+        "n": 46
+      },
+      "DMI_Aug_concurrent": {
+        "r": -0.05,
+        "p": 0.725,
+        "n": 46
+      }
+    },
+    "el_nino_JAS_years": [
+      1982,
+      1987,
+      1991,
+      1997,
+      2002,
+      2004,
+      2009,
+      2015,
+      2023
+    ],
+    "P(dep<-10%|El Nino JAS)": 0.89,
+    "P(dep<-10%|not El Nino)": 0.16
+  },
+  "enso_persistence_r": {
+    "1950-1980": {
+      "Nino34_May->ONI_JAS": 0.73,
+      "Nino34_Jun->ONI_JAS": 0.8
+    },
+    "1981-2025": {
+      "Nino34_May->ONI_JAS": 0.39,
+      "Nino34_Jun->ONI_JAS": 0.48
+    }
+  },
+  "dry_spell_base_rates_JJAS_issue": {
+    "Nagpur": {
+      "count>=10": 0.249,
+      "consec>=7": 0.251,
+      "consec>=10": 0.105
+    },
+    "Wardha": {
+      "count>=10": 0.273,
+      "consec>=7": 0.263,
+      "consec>=10": 0.112
+    },
+    "Bhandara": {
+      "count>=10": 0.203,
+      "consec>=7": 0.197,
+      "consec>=10": 0.088
+    },
+    "Gondia": {
+      "count>=10": 0.179,
+      "consec>=7": 0.179,
+      "consec>=10": 0.074
+    },
+    "Chandrapur": {
+      "count>=10": 0.225,
+      "consec>=7": 0.218,
+      "consec>=10": 0.089
+    },
+    "Gadchiroli": {
+      "count>=10": 0.202,
+      "consec>=7": 0.197,
+      "consec>=10": 0.085
+    },
+    "Amravati": {
+      "count>=10": 0.332,
+      "consec>=7": 0.352,
+      "consec>=10": 0.16
+    },
+    "Akola": {
+      "count>=10": 0.348,
+      "consec>=7": 0.366,
+      "consec>=10": 0.174
+    },
+    "Washim": {
+      "count>=10": 0.313,
+      "consec>=7": 0.324,
+      "consec>=10": 0.152
+    },
+    "Buldhana": {
+      "count>=10": 0.357,
+      "consec>=7": 0.352,
+      "consec>=10": 0.174
+    },
+    "Yavatmal": {
+      "count>=10": 0.313,
+      "consec>=7": 0.317,
+      "consec>=10": 0.138
+    }
+  },
+  "dld_apy": {
+    "districts": [
+      "Akola",
+      "Amarawati",
+      "Bhandara",
+      "Buldhana",
+      "Chandrapur",
+      "Nagpur",
+      "Wardha",
+      "Yeotmal"
+    ],
+    "years": [
+      1966,
+      2017
+    ],
+    "rows": 416,
+    "crops": {
+      "soybean": {
+        "valid_district_years_1966_2017": 243,
+        "valid_district_years_1984_2017": 243,
+        "first_valid_year": 1987,
+        "mean_area_2010_2017_1000ha": 1849.8,
+        "median_yield_kg_ha": 998.0
+      },
+      "cotton": {
+        "valid_district_years_1966_2017": 365,
+        "valid_district_years_1984_2017": 239,
+        "first_valid_year": 1966,
+        "mean_area_2010_2017_1000ha": 1497.3,
+        "median_yield_kg_ha": 117.0
+      },
+      "pigeonpea": {
+        "valid_district_years_1966_2017": 416,
+        "valid_district_years_1984_2017": 272,
+        "first_valid_year": 1966,
+        "mean_area_2010_2017_1000ha": 617.4,
+        "median_yield_kg_ha": 706.0
+      },
+      "rice": {
+        "valid_district_years_1966_2017": 379,
+        "valid_district_years_1984_2017": 235,
+        "first_valid_year": 1966,
+        "mean_area_2010_2017_1000ha": 757.8,
+        "median_yield_kg_ha": 852.0
+      },
+      "kharif_sorghum": {
+        "valid_district_years_1966_2017": 396,
+        "valid_district_years_1984_2017": 252,
+        "first_valid_year": 1966,
+        "mean_area_2010_2017_1000ha": 165.4,
+        "median_yield_kg_ha": 890.0
+      },
+      "minor_pulses": {
+        "valid_district_years_1966_2017": 412,
+        "valid_district_years_1984_2017": 270,
+        "first_valid_year": 1966,
+        "mean_area_2010_2017_1000ha": 317.9,
+        "median_yield_kg_ha": 310.0
+      },
+      "maize": {
+        "valid_district_years_1966_2017": 355,
+        "valid_district_years_1984_2017": 237,
+        "first_valid_year": 1966,
+        "mean_area_2010_2017_1000ha": 57.8,
+        "median_yield_kg_ha": 1314.0
+      },
+      "groundnut": {
+        "valid_district_years_1966_2017": 406,
+        "valid_district_years_1984_2017": 265,
+        "first_valid_year": 1966,
+        "mean_area_2010_2017_1000ha": 31.3,
+        "median_yield_kg_ha": 793.0
+      }
+    }
+  },
+  "dld_irrigation": {
+    "years": [
+      1966,
+      2020
+    ],
+    "last_year_with_any_crop_irrigation_value": 2020
+  },
+  "dld_year_convention_check_corr": {
+    "note": "corr(yield anomaly in DLD year Y, JJAS rain of Y-lag)",
+    "soybean": {
+      "0": 0.27,
+      "1": -0.08
+    },
+    "cotton": {
+      "0": 0.25,
+      "1": 0.14
+    },
+    "kharif_sorghum": {
+      "0": -0.17,
+      "1": 0.16
+    },
+    "pigeonpea": {
+      "0": 0.07,
+      "1": -0.05
+    }
+  },
+  "dld_unapportioned_apy": {
+    "districts_found": [
+      "Akola",
+      "Amarawati",
+      "Bhandara",
+      "Buldhana",
+      "Chandrapur",
+      "Gadchiroli",
+      "Gondia",
+      "Nagpur",
+      "Wardha",
+      "Washim",
+      "Yeotmal"
+    ],
+    "n_districts": 11,
+    "years": [
+      1990,
+      2019
+    ],
+    "valid_district_years_per_crop": {
+      "soybean": 295,
+      "cotton": 245,
+      "pigeonpea": 313,
+      "rice": 246,
+      "kharif_sorghum": 245,
+      "minor_pulses": 293,
+      "maize": 267,
+      "groundnut": 269
+    },
+    "soybean_yield_ratio_to_7yr_median_in_drought_years": {
+      "2002": 1.0,
+      "2009": 0.53,
+      "2014": 0.41,
+      "2015": 0.43
+    }
+  }
+}

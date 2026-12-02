@@ -1,0 +1,19 @@
+NASA POWER (MERRA-2) vs IMD 1-deg gridded temperature, district polygon means
+overlap 1981-01-01 2025-12-31 rows 180796
+tmax: corr 0.921  bias(POWER-IMD) +0.30 C  MAE 1.79 C
+   JJAS only: corr 0.877 bias -0.41 MAE 1.60
+tmin: corr 0.965  bias(POWER-IMD) +0.33 C  MAE 1.15 C
+   JJAS only: corr 0.847 bias +0.44 MAE 0.90
+            tmax_bias  tmin_bias
+district                        
+Akola            0.33       0.27
+Amravati         0.41       0.41
+Bhandara         0.75       0.99
+Buldhana        -0.51      -0.31
+Chandrapur       0.39       0.39
+Gadchiroli       0.54       0.18
+Gondia           0.49       0.37
+Nagpur           0.95       0.92
+Wardha           0.39       0.41
+Washim          -0.24      -0.02
+Yavatmal        -0.19       0.02
