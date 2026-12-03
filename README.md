@@ -52,6 +52,22 @@ The service needs the model artifacts and processed tables in the ML project.
 The Render health check returns unavailable if required model/data files are
 missing.
 
+### Historical demonstration
+
+Open the app and choose **View historical demo**, or navigate directly to
+`/#demo`. The guided walkthrough asks for the farm district, area, soil,
+irrigation, previous crop, sowing window, and risk preference. It then displays
+the analysis stages before running the actual recommendation models using
+weather available through June 30, 2026 and a July 1, 2026 issue date. The
+result is a historical-input model demonstration, not a current advisory or a
+verified account of that season's actual harvest. This path does not relax the
+season or weather freshness checks on `/api/recommend`.
+From a recommended crop, choose **I decided to grow this crop** to continue to
+the after-sowing crop-watch screen. That demonstration runs the same
+surveillance models at the fixed July 1, 2026 issue date, with a historical
+sowing date and the weather data available to the model; it is not a current
+forecast.
+
 ### Weather freshness
 
 Render enables `WEATHER_AUTO_REFRESH`. The service incrementally fetches
@@ -68,6 +84,12 @@ NASA POWER is a delayed reanalysis product, not a live weather station or
 official forecast. The advisory screens show the data cut-off date, and results
 must not be described as real-time observations. During a Render free-service
 spin-down, refresh runs again when the service wakes.
+
+The local historical demo uses the bundled, model-compatible IMD/NASA POWER
+tables and does not require a separate weather API key. Do not substitute a
+different provider's values into the trained models without validating the
+feature mapping and calibration; a separate live-weather display can be added
+without changing the historical ML inputs.
 
 The ML crop plan is for the Vidarbha Kharif planning window (June–July) only.
 In-season monitoring is paused when the newest valid weather data is more than

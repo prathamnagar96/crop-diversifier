@@ -4,6 +4,7 @@ Run:  python server.py        then open http://127.0.0.1:8000
 """
 
 import json
+import math
 import subprocess
 from functools import lru_cache
 import importlib.util
@@ -11,11 +12,12 @@ import os
 import sys
 import threading
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 from typing import Any, Callable, Optional
 
+import numpy as np
 import pandas as pd
 import chatbot
 import recommender as R
@@ -98,6 +100,7 @@ WEATHER_REFRESH_STATUS: dict[str, Optional[str]] = {
 }
 INDIA_TIMEZONE = timezone(timedelta(hours=5, minutes=30))
 MAX_WEATHER_AGE_DAYS = 14
+DEMO_ISSUE_DATE = "2026-07-01"
 _REQUIRED_ASSETS = (
     "data/processed/crop_panel.parquet",
     "data/processed/dmi_monthly.parquet",
@@ -271,6 +274,111 @@ def ml_for_frontend(result):
     return result
 
 
+@lru_cache(maxsize=32)
+def historical_demo_result(district="Akola", land_area=5.0, area_unit="acre", soil="black",
+                           water="rain", previous_crop="other", sowing_window="normal",
+                           risk_preference="balanced"):
+    """Run the recommendation model with bounded historical demonstration inputs."""
+    recommend = ml_recommend
+    if recommend is None:
+        raise RuntimeError("ML recommendation engine is unavailable: " + ML_IMPORT_ERROR)
+    districts = {name.lower(): name for name in R.DISTRICTS}
+    district_key = districts.get(str(district).strip().lower())
+    if district_key is None:
+        raise ValueError("Select a supported Vidarbha district")
+    district = district_key.title()
+    try:
+        land_area = float(land_area)
+    except (TypeError, ValueError):
+        raise ValueError("land_area must be a positive number")
+    if not 0 < land_area <= 10000:
+        raise ValueError("land_area must be greater than 0 and no more than 10000")
+    if area_unit not in ("acre", "ha"):
+        raise ValueError("area_unit must be acre or ha")
+    soil_types = {"black": "deep_black", "medium": "medium_black", "light": "shallow"}
+    if soil not in soil_types:
+        raise ValueError("Select a supported soil type")
+    irrigation_levels = {"rain": "none", "drip": "protective", "well": "protective", "canal": "assured"}
+    if water not in irrigation_levels:
+        raise ValueError("Select a supported water source")
+    previous_crops = {"soybean": "soybean", "cotton": "cotton", "pulses": "minor_pulses",
+                      "other": None, "none": None}
+    if previous_crop not in previous_crops:
+        raise ValueError("Select a supported previous crop")
+    sowing_periods = {"early": "early", "normal": "normal", "delayed": "late"}
+    if sowing_window not in sowing_periods:
+        raise ValueError("Select a supported sowing window")
+    if risk_preference not in ("cautious", "balanced", "return_seeking"):
+        raise ValueError("Select a supported risk preference")
+    scenario = MLFarmerInput(
+        district=district,
+        land_area=land_area,
+        area_unit=area_unit,
+        soil_type=soil_types[soil],
+        irrigation=irrigation_levels[water],
+        previous_crop=previous_crops[previous_crop],
+        sowing_period=sowing_periods[sowing_window],
+        risk_preference=risk_preference,
+        season_year=2026,
+        issue_date=DEMO_ISSUE_DATE,
+    )
+    with _ml_lock:
+        result = ml_for_frontend(recommend(scenario))
+    result["demo"] = {
+        "issue_date": DEMO_ISSUE_DATE,
+        "data_as_of": result["dry_spell_risk"]["data_as_of"],
+        "inputs": {
+            "district": district,
+            "land_area": land_area,
+            "area_unit": area_unit,
+            "soil": soil,
+            "water": water,
+            "previous_crop": previous_crop,
+            "sowing_window": sowing_window,
+            "risk_preference": risk_preference,
+        },
+    }
+    return result
+
+
+def historical_demo_surveillance(data):
+    """Run post-sowing models against the fixed historical demonstration date."""
+    allowed = {"district", "soil", "water", "crops", "actual_sowing_date"}
+    if set(data) - allowed:
+        raise ValueError("Unsupported demonstration input")
+    crops = data.get("crops")
+    if not isinstance(crops, list) or not crops or len(crops) > len(_CROP_STAGE_LENGTHS):
+        raise ValueError("Select between one and eight demonstration crops")
+    if any(not isinstance(crop, str) for crop in crops):
+        raise ValueError("Demonstration crops must be crop names")
+    for field in ("district", "soil", "water", "actual_sowing_date"):
+        if field in data and not isinstance(data[field], str):
+            raise ValueError(f"{field} must be a string")
+    sowing_date = data.get("actual_sowing_date", "2026-06-25")
+    try:
+        parsed_sowing_date = date.fromisoformat(sowing_date)
+    except ValueError as exc:
+        raise ValueError("actual_sowing_date must use YYYY-MM-DD format") from exc
+    if parsed_sowing_date.isoformat() != sowing_date:
+        raise ValueError("actual_sowing_date must use YYYY-MM-DD format")
+    if not date(2026, 6, 1) <= parsed_sowing_date <= date.fromisoformat(DEMO_ISSUE_DATE):
+        raise ValueError("Demonstration sowing date must be between 2026-06-01 and 2026-07-01")
+    result = surveillance_query({
+        "district": data.get("district", "Akola"),
+        "soil": data.get("soil", "black"),
+        "water": data.get("water", "rain"),
+        "crops": crops,
+        "actual_sowing_date": sowing_date,
+        "current_date": DEMO_ISSUE_DATE,
+        "growth_stage": "auto",
+    })
+    result["demo"] = {
+        "issue_date": DEMO_ISSUE_DATE,
+        "data_as_of": result["data_as_of"],
+    }
+    return result
+
+
 @lru_cache(maxsize=128)
 def _surveillance_query_cached(district, soil, water, crop, actual_sowing_date, current_date, growth_stage):
     """Run the in-season Model 3 + Model 4 surveillance view for one crop."""
@@ -400,6 +508,18 @@ def feedback_summary(district=None):
     return {"total": total, "all_total": len(items), "by_crop": by_crop}
 
 
+def _json_safe(value):
+    if isinstance(value, np.generic):
+        value = value.item()
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    return value
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=STATIC, **kw)
@@ -409,7 +529,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     # ---- helpers
     def _json(self, obj, status=200):
-        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        body = json.dumps(_json_safe(obj), ensure_ascii=False, allow_nan=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         origin = self.headers.get("Origin")
@@ -499,6 +619,38 @@ class Handler(SimpleHTTPRequestHandler):
             except RuntimeError as e:
                 return self._json({"error": str(e)}, 503)
             return self._json(res)
+
+        if url.path == "/api/demo/recommend":
+            try:
+                allowed = {"district", "land_area", "area_unit", "soil", "water",
+                           "previous_crop", "sowing_window", "risk_preference"}
+                if set(data) - allowed:
+                    return self._json({"error": "Unsupported demonstration input"}, 400)
+                if any(not isinstance(value, (str, int, float)) or isinstance(value, bool)
+                       for value in data.values()):
+                    return self._json({"error": "Demonstration inputs must be scalar values"}, 400)
+                return self._json(historical_demo_result(
+                    district=data.get("district", "Akola"),
+                    land_area=data.get("land_area", 5),
+                    area_unit=data.get("area_unit", "acre"),
+                    soil=data.get("soil", "black"),
+                    water=data.get("water", "rain"),
+                    previous_crop=data.get("previous_crop", "other"),
+                    sowing_window=data.get("sowing_window", "normal"),
+                    risk_preference=data.get("risk_preference", "balanced"),
+                ))
+            except ValueError as e:
+                return self._json({"error": str(e)}, 400)
+            except (RuntimeError, KeyError) as e:
+                return self._json({"error": str(e)}, 503)
+
+        if url.path == "/api/demo/surveillance":
+            try:
+                return self._json(historical_demo_surveillance(data))
+            except ValueError as e:
+                return self._json({"error": str(e)}, 400)
+            except (RuntimeError, KeyError) as e:
+                return self._json({"error": str(e)}, 503)
 
         if url.path == "/api/surveillance":
             try:

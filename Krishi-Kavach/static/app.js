@@ -18,6 +18,12 @@
       previous_crop: "other", sowing_window: "normal", risk_preference: "balanced", season: "kharif"
     }),
     results: store.get("results", null),
+    demoProfile: {
+      district: "akola", land_area: 5, area_unit: "acre", soil: "black", water: "rain",
+      previous_crop: "other", sowing_window: "normal", risk_preference: "balanced",
+    },
+    demoResults: null,
+    demoWatchResults: null,
     meta: null,
     summary: null,
     chat: [],
@@ -120,7 +126,7 @@
 
   // ---------------------------------------------------------------- render
   let prevDepth = 0;
-  const DEPTH = { home: 0, farm: 1, loading: 2, results: 3, surveillance: 2, guide: 4, harvest: 1, thanks: 2 };
+  const DEPTH = { home: 0, farm: 1, loading: 2, results: 3, demo: 3, surveillance: 2, guide: 4, harvest: 1, thanks: 2 };
   function render(name, html) {
     const d = DEPTH[name] ?? 0;
     const back = d < prevDepth;
@@ -130,7 +136,7 @@
     window.scrollTo({ top: 0 });
     hydrate(view);
     $$(".tabbar a, .navlinks a").forEach((a) => a.classList.toggle("on",
-      a.dataset.tab === name || (name === "guide" && a.dataset.tab === "results") || (name === "thanks" && a.dataset.tab === "harvest")
+      a.dataset.tab === name || (["guide", "demo"].includes(name) && a.dataset.tab === "results") || (name === "thanks" && a.dataset.tab === "harvest")
       || (["farm", "loading"].includes(name) && a.dataset.tab === "results")));
   }
 
@@ -174,6 +180,7 @@
         <span><b>${esc(t("cta"))}</b><small>${esc(canRecommend ? t("cta_sub") : availability)}</small></span>
         <span class="arrow">➜</span>
       </button>
+      <button class="btn ghost" data-go="#demo">${esc(t("demo_cta"))}</button>
 
       <div class="tiles2">
         <button class="mini" data-go="#harvest">${photo("farmer")}<div class="t"><b>${esc(t("harvest_card"))}</b><span>${esc(t("harvest_card_sub"))}</span></div></button>
@@ -196,38 +203,69 @@
     timing: ["early", "normal", "delayed"]
   };
 
-  function screenFarm(step) {
+  function screenDemoIntro() {
+    render("demo", `
+      <section class="panel demo-intro">
+        <span class="chip warn">${esc(t("demo_label"))}</span>
+        <h2>${esc(t("demo_intro_title"))}</h2>
+        <p>${esc(t("demo_intro_sub"))}</p>
+        <div class="demo-pipeline">${[1, 2, 3, 4, 5].map((n) => `
+          <div class="demo-pipeline-step"><span>${n}</span><div><b>${esc(t("demo_stage_" + n))}</b><small>${esc(t("demo_stage_desc_" + n))}</small></div></div>
+        `).join("")}</div>
+        <p class="note">${esc(t("demo_disclaimer", { issue_date: "2026-07-01", data_date: "2026-06-30" }))}</p>
+        <button class="btn" data-go="#demo/1">${esc(t("demo_start"))} ➜</button>
+      </section>
+    `);
+  }
+
+  function screenDemoProcessing() {
+    render("demo", `
+      <section class="panel demo-processing">
+        <span class="chip warn">${esc(t("demo_label"))}</span>
+        <div class="demo-spinner" aria-hidden="true">🌱</div>
+        <h2>${esc(t("demo_processing_title"))}</h2>
+        <p>${esc(t("demo_processing_sub"))}</p>
+        <div class="demo-pipeline">${[1, 2, 3, 4, 5].map((n) => `
+          <div class="demo-pipeline-step"><span>${n}</span><div><b>${esc(t("demo_stage_" + n))}</b><small>${esc(t("demo_stage_desc_" + n))}</small></div></div>
+        `).join("")}</div>
+      </section>
+    `);
+  }
+
+  function screenFarm(step, isDemo = false) {
+    const profile = isDemo ? S.demoProfile : S.profile;
     step = Math.min(STEPS.length, Math.max(1, step || 1));
     const field = STEPS[step - 1];
     const q = t("q_" + field);
     let body = "";
     if (field === "district") {
       body = `<div class="districts">${Object.keys(S.meta.districts).map((id, i) => `
-        <button class="dist ${S.profile.district === id ? "sel" : ""}" data-pick="district" data-val="${id}" style="animation-delay:${i * 0.03}s">${esc(distName(id))}</button>`).join("")}</div>`;
+        <button class="dist ${profile.district === id ? "sel" : ""}" data-pick="district" data-val="${id}" style="animation-delay:${i * 0.03}s">${esc(distName(id))}</button>`).join("")}</div>`;
     } else if (field === "land") {
       body = `<div class="field-card">
-        <label for="landArea">Land area</label>
-        <div class="land-input"><input id="landArea" type="number" min="0.1" max="10000" step="0.1" value="${Number(S.profile.land_area || 5)}">
-          <select id="areaUnit"><option value="acre" ${S.profile.area_unit === "acre" ? "selected" : ""}>Acres</option><option value="ha" ${S.profile.area_unit === "ha" ? "selected" : ""}>Hectares</option></select></div>
-        <button class="btn" data-next-field="land">Continue ➜</button>
+        <label for="landArea">${esc(t("land_label"))}</label>
+        <div class="land-input"><input id="landArea" type="number" min="0.1" max="10000" step="0.1" value="${Number(profile.land_area || 5)}">
+          <select id="areaUnit"><option value="acre" ${profile.area_unit === "acre" ? "selected" : ""}>${esc(t("unit_acre"))}</option><option value="ha" ${profile.area_unit === "ha" ? "selected" : ""}>${esc(t("unit_hectare"))}</option></select></div>
+        <button class="btn" data-next-field="land">${esc(t("continue_btn"))} ➜</button>
       </div>`;
     } else if (field === "timing") {
       body = `<div class="opts">${OPTIONS.timing.map((v) => `
-        <button class="opt ${S.profile.sowing_window === v ? "sel" : ""}" data-pick="sowing_window" data-val="${v}">
+        <button class="opt ${profile.sowing_window === v ? "sel" : ""}" data-pick="sowing_window" data-val="${v}">
           <div><b>${esc(t("timing_" + v))}</b><span>${esc(t("timing_" + v + "_sub"))}</span></div><i class="tick">✓</i>
         </button>`).join("")}</div>
-        <div class="risk-card"><label for="riskPreference">Risk preference</label><input id="riskPreference" type="range" min="0" max="2" step="1" value="${S.profile.risk_preference === "cautious" ? 0 : S.profile.risk_preference === "return_seeking" ? 2 : 1}"><div class="range-labels"><span>Conservative</span><span>Balanced</span><span>Aggressive</span></div><button class="btn" data-next-field="timing">See my ACVE plan ➜</button></div>`;
+        <div class="risk-card"><label for="riskPreference">${esc(t("risk_label"))}</label><input id="riskPreference" type="range" min="0" max="2" step="1" value="${profile.risk_preference === "cautious" ? 0 : profile.risk_preference === "return_seeking" ? 2 : 1}"><div class="range-labels"><span>${esc(t("risk_conservative"))}</span><span>${esc(t("risk_balanced"))}</span><span>${esc(t("risk_aggressive"))}</span></div><button class="btn" data-next-field="timing">${esc(isDemo ? t("demo_run") : "See my ACVE plan")} ➜</button></div>`;
     } else {
       body = `<div class="opts">${OPTIONS[field].map((v) => `
-        <button class="opt ${S.profile[field === "crop" ? "previous_crop" : field] === v ? "sel" : ""}" data-pick="${field === "crop" ? "previous_crop" : field}" data-val="${v}">
+        <button class="opt ${profile[field === "crop" ? "previous_crop" : field] === v ? "sel" : ""}" data-pick="${field === "crop" ? "previous_crop" : field}" data-val="${v}">
           ${photo(field + "_" + v)}
           <div><b>${esc(t(field + "_" + v))}</b><span>${esc(t(field + "_" + v + "_sub"))}</span></div>
           <i class="tick">✓</i>
         </button>`).join("")}</div>`;
     }
     render("farm", `<div class="wiz">
+      ${isDemo ? `<div class="demo-wizard-label"><span class="chip warn">${esc(t("demo_label"))}</span><small>${esc(t("demo_issue", { date: "2026-07-01" }))}</small></div>` : ""}
       <div class="wiz-top">
-        <button class="back-btn" data-go="${step === 1 ? "#home" : "#farm/" + (step - 1)}" aria-label="${esc(t("back"))}">←</button>
+        <button class="back-btn" data-go="${step === 1 ? (isDemo ? "#demo" : "#home") : (isDemo ? "#demo/" : "#farm/") + (step - 1)}" aria-label="${esc(t("back"))}">←</button>
         <div class="progress"><i style="width:${(step - 1) * 100 / (STEPS.length - 1)}%"></i></div>
         <span class="step-lbl">${esc(t("step", { i: step, n: STEPS.length }))}</span>
       </div>
@@ -238,29 +276,33 @@
   }
 
   function pick(field, val, btn) {
-    S.profile[field] = val;
-    S.profile.selected_crop = null;
-    S.profile.sowing_date = null;
-    S.results = null;
-    store.set("results", null);
-    store.set("profile", S.profile);
+    const isDemo = location.hash.startsWith("#demo/");
+    const profile = isDemo ? S.demoProfile : S.profile;
+    profile[field] = val;
+    if (isDemo) {
+      S.demoResults = null;
+    } else {
+      profile.selected_crop = null;
+      profile.sowing_date = null;
+      S.results = null;
+      store.set("results", null);
+      store.set("profile", S.profile);
+    }
     $$(`[data-pick="${field}"]`, view).forEach((b) => b.classList.toggle("sel", b === btn));
     const step = field === "previous_crop" ? 5 : STEPS.indexOf(field) + 1;
     if (field === "sowing_window") return;
     setTimeout(() => {
-      if (step < STEPS.length) location.hash = "#farm/" + (step + 1);
+      if (step < STEPS.length) location.hash = (isDemo ? "#demo/" : "#farm/") + (step + 1);
+      else if (isDemo) runDemo(profile);
       else runRecommend();
     }, 380);
   }
 
   function screenSurveillance() {
     const p = S.profile;
-    if (S.meta.weather_data_stale) {
-      render("surveillance", `<section class="panel warning-line"><h2>${esc(t("weather_stale_title"))}</h2><p>${esc(t("weather_stale", { date: S.meta.weather_data_as_of || t("weather_date_unknown") }))}</p></section>`);
-      return;
-    }
     if (!S.results || !p.district) {
-      render("surveillance", `<section class="panel phase-transition"><span class="eyebrow">Phase 2</span><h2>Choose your planted crop first</h2><p class="muted">Complete the Phase 1 recommendation, then tell ACVE which crop you decided to grow.</p><button class="btn" data-go="#results">Open my Phase 1 plan →</button></section>`);
+      render("surveillance", `${S.meta.weather_data_stale ? `<section class="panel warning-line"><h2>${esc(t("weather_stale_title"))}</h2><p>${esc(t("weather_stale", { date: S.meta.weather_data_as_of || t("weather_date_unknown") }))}</p></section>` : ""}
+        <section class="panel phase-transition"><span class="eyebrow">Phase 2</span><h2>Choose your planted crop first</h2><p class="muted">Complete the Phase 1 recommendation, then tell ACVE which crop you decided to grow.</p><button class="btn" data-go="#results">Open my Phase 1 plan →</button><button class="btn ghost" data-go="#demo">${esc(t("demo_cta"))}</button></section>`);
       return;
     }
     const now = new Date();
@@ -269,6 +311,7 @@
     const planCrops = S.results?.crops || [];
     const selectedCrop = p.selected_crop || planCrops[0]?.id || "soybean";
     render("surveillance", `
+      ${S.meta.weather_data_stale ? `<section class="panel warning-line"><h2>${esc(t("weather_stale_title"))}</h2><p>${esc(t("weather_stale", { date: S.meta.weather_data_as_of || t("weather_date_unknown") }))}</p></section>` : ""}
       <div class="res-head"><h2>📡 ${esc(t("phase2_title"))}</h2><p class="muted">${esc(t("phase2_sub"))}</p></div>
       <section class="panel surveillance-form">
         <label>${esc(t("planted_crops"))}</label>
@@ -277,14 +320,56 @@
         <label>${esc(t("actual_sowing"))}<input id="watchSowing" type="date" value="${defaultSowing}"></label>
         <label>${esc(t("current_date"))}<input id="watchDate" type="date" value="${today}"></label>
         <label>${esc(t("auto_stage"))}</label>
-        <button class="btn" data-surveillance-submit>${esc(t("run_check"))} ➜</button>
+        <button class="btn" data-surveillance-submit ${S.meta.weather_data_stale ? "disabled" : ""}>${esc(t("run_check"))} ➜</button>
       </section>
       <div id="surveillanceResult"></div>
     `);
   }
 
+  function surveillanceCards(reports) {
+    return reports.map((crop) => {
+      const d = crop.dry_spell_risk, w = crop.soil_water;
+      return `<section class="panel crop-watch-result"><div class="panel-title"><div><span class="eyebrow">${esc(t("crop_watch"))}</span><h2>${esc(crop.crop)}</h2></div></div>
+        <section class="metric-grid">
+          <div class="metric-card ${crop.alert.toLowerCase()}"><span>${esc(t("crop_alert"))}</span><b>${esc(crop.alert)} risk</b><small>${esc(t("after_sowing", { days: crop.days_after_sowing }))} · ${esc(crop.growth_stage)}</small></div>
+          <div class="metric-card ${d.class.toLowerCase()}"><span>${esc(t("next_14_days"))}</span><b>${(d.p_ge7_consecutive_dry_days_next14 * 100).toFixed(0)}% dry-spell chance</b><small>7+ consecutive dry days</small></div>
+          <div class="metric-card ${w.class.toLowerCase()}"><span>${esc(t("root_zone"))}</span><b>${esc(w.class)}</b><small>${(w.relative_available_water_now * 100).toFixed(0)}% now · ${(w.relative_available_water_in_14d * 100).toFixed(0)}% forecast</small></div>
+        </section><h3>${esc(t("actions_now"))}</h3><ul class="action-list">${crop.actions.map((a) => `<li>✓ ${esc(a)}</li>`).join("")}</ul>
+        <p class="note">${esc(crop.model_note)} ${esc(t("data_through", { date: crop.data_as_of || crop.current_date }))}.</p></section>`;
+    }).join("");
+  }
+
+  function screenDemoSurveillance() {
+    if (!S.demoResults) {
+      location.hash = "#demo/results";
+      return;
+    }
+    const profile = S.demoProfile;
+    const planCrops = S.demoResults.crops || [];
+    const selected = profile.watchCrops || [profile.selected_crop || planCrops[0]?.id].filter(Boolean);
+    const issueDate = S.demoResults.demo.issue_date;
+    render("surveillance", `
+      <section class="panel warning-line demo-banner"><span class="chip warn">${esc(t("demo_label"))}</span><p>${esc(t("demo_disclaimer", { issue_date: issueDate, data_date: S.demoResults.demo.data_as_of }))}</p><p>${esc(t("demo_issue", { date: issueDate }))}</p></section>
+      <div class="res-head"><h2>📡 ${esc(t("phase2_title"))}</h2><p class="muted">${esc(t("phase2_sub"))}</p></div>
+      <section class="panel surveillance-form">
+        <label>${esc(t("planted_crops"))}</label>
+        <div class="watch-crops">${planCrops.map((crop) => `
+          <label class="watch-crop"><input type="checkbox" name="demoWatchCrop" value="${esc(crop.id)}" ${selected.includes(crop.id) ? "checked" : ""}><span>${esc(crop.label || crop.id)}</span><small>${Math.round(crop.share * 100)}% ${esc(t("selected_plan"))}</small></label>`).join("")}</div>
+        <label>${esc(t("actual_sowing"))}<input id="demoWatchSowing" type="date" min="2026-06-01" max="${esc(issueDate)}" value="${esc(profile.demoSowingDate || "2026-06-25")}"></label>
+        <label>${esc(t("demo_date_label"))}<input type="date" value="${esc(issueDate)}" disabled></label>
+        <label>${esc(t("auto_stage"))}</label>
+        <button class="btn" data-demo-surveillance-submit>${esc(t("demo_run_watch"))} ➜</button>
+      </section>
+      <div id="demoSurveillanceResult">${S.demoWatchResults ? surveillanceCards(S.demoWatchResults.crops || [S.demoWatchResults]) : ""}</div>
+    `);
+  }
+
   async function runSurveillance() {
     const result = $("#surveillanceResult", view);
+    if (S.meta.weather_data_stale) {
+      result.innerHTML = `<section class="panel warning-line">${esc(t("weather_stale", { date: S.meta.weather_data_as_of || t("weather_date_unknown") }))}</section>`;
+      return;
+    }
     result.innerHTML = `<div class="loading compact"><div><h3>Updating crop-risk signals…</h3></div></div>`;
     const payload = {
       district: S.profile.district, soil: S.profile.soil, water: S.profile.water,
@@ -294,19 +379,55 @@
     };
     try {
       const r = await api("surveillance", payload);
-      const reports = r.crops || [r];
-      result.innerHTML = reports.map((crop) => {
-        const d = crop.dry_spell_risk, w = crop.soil_water;
-        return `<section class="panel crop-watch-result"><div class="panel-title"><div><span class="eyebrow">${esc(t("crop_watch"))}</span><h2>${esc(crop.crop)}</h2></div></div>
-          <section class="metric-grid">
-            <div class="metric-card ${crop.alert.toLowerCase()}"><span>${esc(t("crop_alert"))}</span><b>${esc(crop.alert)} risk</b><small>${esc(t("after_sowing", { days: crop.days_after_sowing }))} · ${esc(crop.growth_stage)}</small></div>
-            <div class="metric-card ${d.class.toLowerCase()}"><span>${esc(t("next_14_days"))}</span><b>${(d.p_ge7_consecutive_dry_days_next14 * 100).toFixed(0)}% dry-spell chance</b><small>7+ consecutive dry days</small></div>
-            <div class="metric-card ${w.class.toLowerCase()}"><span>${esc(t("root_zone"))}</span><b>${esc(w.class)}</b><small>${(w.relative_available_water_now * 100).toFixed(0)}% now · ${(w.relative_available_water_in_14d * 100).toFixed(0)}% forecast</small></div>
-          </section><h3>${esc(t("actions_now"))}</h3><ul class="action-list">${crop.actions.map((a) => `<li>✓ ${esc(a)}</li>`).join("")}</ul>
-          <p class="note">${esc(crop.model_note)} ${esc(t("data_through", { date: crop.data_as_of || crop.current_date }))}.</p></section>`;
-      }).join("");
+      result.innerHTML = surveillanceCards(r.crops || [r]);
     } catch (e) {
       result.innerHTML = `<section class="panel warning-line">Unable to calculate surveillance: ${esc(e.message)}</section>`;
+    }
+  }
+
+  async function runDemoSurveillance() {
+    const result = $("#demoSurveillanceResult", view);
+    const crops = [...view.querySelectorAll("input[name='demoWatchCrop']:checked")].map((input) => input.value);
+    if (!crops.length) {
+      result.innerHTML = `<section class="panel warning-line">${esc(t("demo_select_crop"))}</section>`;
+      return;
+    }
+    S.demoProfile.watchCrops = crops;
+    S.demoProfile.demoSowingDate = $("#demoWatchSowing", view).value;
+    result.innerHTML = `<div class="loading compact"><div><h3>${esc(t("demo_processing_title"))}</h3></div></div>`;
+    try {
+      const response = await api("demo/surveillance", {
+        district: S.demoProfile.district,
+        soil: S.demoProfile.soil,
+        water: S.demoProfile.water,
+        crops,
+        actual_sowing_date: S.demoProfile.demoSowingDate,
+      });
+      S.demoWatchResults = response;
+      result.innerHTML = surveillanceCards(response.crops || [response]);
+    } catch (e) {
+      result.innerHTML = `<section class="panel warning-line">Unable to calculate historical crop watch: ${esc(e.message)}</section>`;
+    }
+  }
+
+  async function runDemo(profile = S.demoProfile) {
+    screenDemoProcessing();
+    try {
+      const [res] = await Promise.all([
+        api("demo/recommend", profile),
+      ]);
+      if (location.hash.startsWith("#demo/")) {
+        S.demoResults = res;
+        if (location.hash === "#demo/results") screenResults(true);
+        else location.hash = "#demo/results";
+      }
+    } catch (e) {
+      console.error(e);
+      if (location.hash.startsWith("#demo/")) {
+        render("demo", `<section class="panel warning-line"><h2>${esc(t("demo_cta"))}</h2><p>${esc(e.message)}</p>
+          <button class="btn" data-retry-demo>${esc(t("retry"))}</button>
+          <button class="btn ghost" data-go="#home">${esc(t("home"))}</button></section>`);
+      }
     }
   }
 
@@ -353,18 +474,20 @@
     requestAnimationFrame(tick);
   }
 
-  function screenResults() {
-    if (!S.meta.kharif_planning_open) {
-      render("results", `<section class="panel warning-line"><h2>${esc(t("kharif_closed_title"))}</h2><p>${esc(t("kharif_closed"))}</p><button class="btn" data-go="#home">${esc(t("home"))}</button></section>`);
+  function screenResults(isDemo = false, demoResult = null) {
+    if (!isDemo && !S.meta.kharif_planning_open) {
+      render("results", `<section class="panel warning-line"><h2>${esc(t("kharif_closed_title"))}</h2><p>${esc(t("kharif_closed"))}</p><button class="btn" data-go="#demo">${esc(t("demo_cta"))}</button><button class="btn ghost" data-go="#home">${esc(t("home"))}</button></section>`);
       return;
     }
-    if (S.meta.weather_data_stale) {
-      render("results", `<section class="panel warning-line"><h2>${esc(t("weather_stale_title"))}</h2><p>${esc(t("weather_stale", { date: S.meta.weather_data_as_of || t("weather_date_unknown") }))}</p><button class="btn" data-go="#home">${esc(t("home"))}</button></section>`);
+    if (!isDemo && S.meta.weather_data_stale) {
+      render("results", `<section class="panel warning-line"><h2>${esc(t("weather_stale_title"))}</h2><p>${esc(t("weather_stale", { date: S.meta.weather_data_as_of || t("weather_date_unknown") }))}</p><button class="btn" data-go="#demo">${esc(t("demo_cta"))}</button><button class="btn ghost" data-go="#home">${esc(t("home"))}</button></section>`);
       return;
     }
-    const p = S.profile;
+    const r = isDemo ? (demoResult || S.demoResults) : S.results;
+    if (isDemo && !r) { runDemo(S.demoProfile); return; }
+    const p = isDemo ? { ...r.demo.inputs, district: r.demo.inputs.district.toLowerCase() } : S.profile;
     const ready = p.district && p.land_area && p.area_unit && p.soil && p.water && p.sowing_window;
-    if (!ready) {
+    if (!isDemo && !ready) {
       render("results", `
         <div class="loading"><div>
           <div style="font-size:80px">🌱</div>
@@ -373,11 +496,13 @@
         </div></div>`);
       return;
     }
-    if (!S.results) { runRecommend(); return; }
-    const r = S.results;
+    if (!isDemo && !S.results) { runRecommend(); return; }
     const cr = r.climate_risk;
     const ds = r.dry_spell_risk;
     const sw = r.soil_water;
+    const demoScenario = isDemo
+      ? `${esc(distName(p.district))} · ${esc(num(p.land_area))} ${esc(t(p.area_unit === "ha" ? "unit_hectare" : "unit_acre"))} · ${esc(t("soil_" + p.soil))} · ${esc(t("water_" + p.water))} · ${esc(t("timing_" + p.sowing_window))}`
+      : "";
     const trade = r.best_single_crop ? `
       <div class="tradeoff">
         <div><span class="trade-label">Diversification trade-off</span>
@@ -395,25 +520,26 @@
           <div><span>Worst 20% season</span><b>Rs ${Number(c.worst20_k_rs_ha).toFixed(1)}k/ha</b></div>
         </div>
         <p class="why">Why: ${esc(c.why)}</p>
-        <button class="btn crop-decide" data-decide-crop="${esc(c.id)}">I decided to grow this crop →</button>
+        <button class="btn crop-decide" ${isDemo ? `data-demo-decide-crop="${esc(c.id)}"` : `data-decide-crop="${esc(c.id)}"`}>${esc(isDemo ? t("demo_decide_crop") : "I decided to grow this crop")} →</button>
       </article>`).join("");
     const excluded = (r.excluded_crops || []).map((c) => `
       <li><b>${esc(c.label)}</b><span>${esc(c.reason || "Filtered by feasibility rules.")}</span></li>`).join("");
     const sayText = `Recommended plan: ${r.crops.map((c) => `${c.label} ${Math.round(c.share * 100)} percent`).join(", ")}. Monsoon risk ${cr.class}.`;
     render("results", `
+      ${isDemo ? `<section class="panel warning-line demo-banner"><span class="chip warn">${esc(t("demo_label"))}</span><p>${esc(t("demo_disclaimer", { issue_date: r.demo.issue_date, data_date: r.demo.data_as_of }))}</p><p>${demoScenario}</p></section>` : ""}
       <div class="res-head">
-        <div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1">Your ML-backed Kharif plan</h2>${speakBtn(sayText, "inline")}</div>
+        <div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1">${esc(isDemo ? t("demo_plan_title") : "Your ML-backed Kharif plan")}</h2>${speakBtn(sayText, "inline")}</div>
         <div class="profile-chips"><span class="chip">📍 ${esc(distName(p.district))}</span><span class="chip">📅 Kharif ${r.input.season_year}</span><span class="chip">🌾 ${Number(r.input.land_area).toFixed(1)} ${r.input.area_unit === "ha" ? "ha" : "acres"}</span></div>
       </div>
       <section class="panel allocation-panel">
         <div class="panel-title"><div><span class="eyebrow">1 · Recommended crop diversification</span><h2>Optimal allocation</h2></div><span class="status-pill">${esc(r.confidence.level)} confidence</span></div>
         <div class="allocation-table"><div class="allocation-row allocation-head"><span>Crop</span><span>Share</span><span>Area</span><span>Expected / worst return</span></div>${r.crops.map((c) => `<div class="allocation-row"><b>${esc(c.label)}</b><span>${Math.round(c.share * 100)}%</span><span>${Number(c.area).toFixed(2)} ${c.area_unit === "ha" ? "ha" : "ac"}</span><span>Rs ${Number(c.expected_k_rs_ha).toFixed(1)}k / Rs ${Number(c.worst20_k_rs_ha).toFixed(1)}k</span></div>`).join("")}</div>
       </section>
-      <section class="panel phase-transition">
+      ${isDemo ? "" : `<section class="panel phase-transition">
         <div class="panel-title"><div><span class="eyebrow">Phase 1 complete</span><h2>Which crop did you decide to grow?</h2></div></div>
         <p class="muted">Choose the crop you actually planted. ACVE will use it for the post-sowing dry-spell and soil-water watch.</p>
         <div class="decision-crops">${r.crops.map((c) => `<button class="decision-chip" data-decide-crop="${esc(c.id)}"><b>${esc(c.label)}</b><span>${Math.round(c.share * 100)}% planned</span></button>`).join("")}</div>
-      </section>
+      </section>`}
       <section class="metric-grid">
         <div class="metric-card ${cr.class.toLowerCase()}"><span>Monsoon outlook</span><b>${esc(cr.class)} risk</b><small>${(cr.p_deficient_monsoon * 100).toFixed(0)}% deficient vs ${(cr.p_deficient_climatology * 100).toFixed(0)}% baseline · Niño-3.4 ${cr.nino34_latest >= 0 ? "+" : ""}${Number(cr.nino34_latest).toFixed(2)}°C</small></div>
         <div class="metric-card ${ds.class.toLowerCase()}"><span>14-day dry-spell risk</span><b>${esc(ds.class)}</b><small>${(ds.p_ge7_consecutive_dry_days_next14 * 100).toFixed(0)}% chance of 7+ dry days</small></div>
@@ -424,9 +550,9 @@
       <section class="panel"><div class="panel-title"><div><span class="eyebrow">2 · Crop economics and reasoning</span><h2>Why these crops?</h2></div></div><div class="ml-crops">${allocations}</div></section>
       ${excluded ? `<section class="panel excluded"><div class="panel-title"><div><span class="eyebrow">Model filter</span><h2>Not recommended</h2></div></div><ul>${excluded}</ul></section>` : ""}
       <section class="panel transparency"><div class="panel-title"><div><span class="eyebrow">3 · Transparent advisory</span><h2>Sources and next steps</h2></div></div><p>${esc(r.confidence.statement)}</p><p><b>${esc(t("data_through", { date: ds.data_as_of || r.issue_date }))}.</b> This is the latest input available to the forecast, not a live weather-station reading.</p><p><b>Price baseline:</b> 2026–27 MSP projections and projected costs from PIB-linked data. <b>Climate:</b> IMD gridded rainfall with NASA POWER reanalysis quantile mapping where current IMD data is unavailable.</p>${r.warnings.map((w) => `<p class="warning-line">⚠ ${esc(w)}</p>`).join("")}</section>
-      <div class="res-foot"><p class="note">This is a district-scale research advisory, not a guarantee. Confirm seed, market, pest and water decisions with your local KVK/agricultural extension officer.</p><button class="btn ghost" data-go="#farm/1">✏️ Change farm inputs</button></div>
+      <div class="res-foot"><p class="note">${esc(isDemo ? t("demo_disclaimer", { issue_date: r.demo.issue_date, data_date: r.demo.data_as_of }) : "This is a district-scale research advisory, not a guarantee. Confirm seed, market, pest and water decisions with your local KVK/agricultural extension officer.")}</p><button class="btn ghost" data-go="${isDemo ? "#home" : "#farm/1"}">${esc(isDemo ? t("home") : "✏️ Change farm inputs")}</button></div>
     `);
-    if (r.crops[0]) S.fb.crop = S.fb.crop || r.crops[0].id;
+    if (!isDemo && r.crops[0]) S.fb.crop = S.fb.crop || r.crops[0].id;
   }
 
   // ---------------------------------------------------------------- guide
@@ -636,22 +762,32 @@
     const next = e.target.closest("[data-next-field]");
     if (next) {
       e.preventDefault();
+      const isDemo = location.hash.startsWith("#demo/");
+      const profile = isDemo ? S.demoProfile : S.profile;
       if (next.dataset.nextField === "land") {
         const value = Number($("#landArea", view).value);
         if (!Number.isFinite(value) || value <= 0) return;
-        S.profile.land_area = value;
-        S.profile.area_unit = $("#areaUnit", view).value;
-        S.profile.selected_crop = null;
-        S.profile.sowing_date = null;
-        S.results = null;
-        store.set("profile", S.profile);
-        store.set("results", null);
-        location.hash = "#farm/3";
+        profile.land_area = value;
+        profile.area_unit = $("#areaUnit", view).value;
+        if (isDemo) {
+          S.demoResults = null;
+          location.hash = "#demo/3";
+        } else {
+          profile.selected_crop = null;
+          profile.sowing_date = null;
+          S.results = null;
+          store.set("profile", S.profile);
+          store.set("results", null);
+          location.hash = "#farm/3";
+        }
       } else {
         const risk = Number($("#riskPreference", view).value);
-        S.profile.risk_preference = ["cautious", "balanced", "return_seeking"][risk];
-        store.set("profile", S.profile);
-        runRecommend();
+        profile.risk_preference = ["cautious", "balanced", "return_seeking"][risk];
+        if (isDemo) runDemo(profile);
+        else {
+          store.set("profile", S.profile);
+          runRecommend();
+        }
       }
       return;
     }
@@ -661,6 +797,14 @@
       S.profile.sowing_date = S.profile.sowing_date || `${new Date().getFullYear()}-06-25`;
       store.set("profile", S.profile);
       location.hash = "#surveillance";
+      return;
+    }
+    const demoDecision = e.target.closest("[data-demo-decide-crop]");
+    if (demoDecision) {
+      S.demoProfile.selected_crop = demoDecision.dataset.demoDecideCrop;
+      S.demoProfile.watchCrops = [demoDecision.dataset.demoDecideCrop];
+      S.demoWatchResults = null;
+      location.hash = "#demo/watch";
       return;
     }
     const ask = e.target.closest("[data-ask]");
@@ -677,8 +821,10 @@
     if (e.target.closest("#sendFb")) { sendFeedback(); return; }
     if (e.target.closest("[data-retry-boot]")) { location.reload(); return; }
     if (e.target.closest("[data-retry-recommend]")) { runRecommend(); return; }
+    if (e.target.closest("[data-retry-demo]")) { runDemo(); return; }
     if (e.target.closest("[data-credits]")) { e.preventDefault(); openCredits(); }
     if (e.target.closest("[data-surveillance-submit]")) { runSurveillance(); return; }
+    if (e.target.closest("[data-demo-surveillance-submit]")) { runDemoSurveillance(); return; }
   });
 
   $$(".lang button").forEach((b) => b.addEventListener("click", () => {
@@ -712,6 +858,11 @@
     switch (name) {
       case "farm": return screenFarm(Number(arg));
       case "results": return screenResults();
+      case "demo":
+        if (arg === "watch") return screenDemoSurveillance();
+        if (arg === "results") return screenResults(true);
+        if (arg) return screenFarm(Number(arg), true);
+        return screenDemoIntro();
       case "surveillance": return screenSurveillance();
       case "guide": return screenGuide(arg);
       case "harvest": return screenHarvest();
